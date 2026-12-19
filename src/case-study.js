@@ -13,12 +13,11 @@ const CASE_HASH = '#case/ventanilla-social'
 
 const COPY = {
   en: {
-    crumb: 'Case study — Ventanilla Social',
     back: 'Close',
     copyLink: 'Copy link',
     copied: 'Copied!',
     title: 'Untangling Colombia’s Social Welfare Portal',
-    lead: 'As Colombia transitions from Sisbén IV to the Registro Universal de Ingresos (RUI), millions of households needed one answer: what group are we in? Instead, they hit login detours, 2.2:1 contrast, and unofficial lookalike sites. I audited the portal, interviewed citizens, rebuilt the information architecture, and prototyped a WCAG AA lookup using GOV.CO UI Kit 9.2.',
+    lead: 'As Colombia transitions from Sisbén IV to the Registro Universal de Ingresos (RUI), millions of households needed one answer: what group are we in? Instead, they hit login detours, 2.2:1 contrast, and unofficial lookalike sites. I audited the portal, interviewed citizens, rebuilt the information architecture, and prototyped a WCAG AA lookup based on the GOV.CO UI Kit — Colombia’s official government design system created by MinTIC to standardize usability, branding, and accessibility across public portals.',
     meta: [
       { k: 'Role', v: 'UX/UI + prototype' },
       { k: 'Context', v: 'Academic' },
@@ -27,21 +26,21 @@ const COPY = {
     ],
     kpis: [
       { v: '23', l: 'Usability issues found', cls: '' },
-      { v: '0 / 2', l: 'Completed lookup alone', cls: '' },
+      { v: '0 / 2', l: 'Could complete lookup alone', cls: '' },
       { v: '11 → 3', l: 'Homepage sections', cls: 'cs-kpi-accent' },
       { v: '2.2 → 14.8:1', l: 'Menu contrast', cls: 'cs-kpi-teal' },
     ],
     hookTag: 'The problem',
     hookTitle: 'Search pushed users to a fake site',
     hookBody: 'When searching “consultar RUI” on Google, the official <code>ventanillasocial.dnp.gov.co</code> portal failed to surface. Both interview participants clicked an unofficial lookalike (<code>ventanillasocial.co</code>)—and one typed their real national ID number into it. Even after reaching the real site, neither could finish a lookup without help because the button still said “Consulta Sisbén” and another path forced a login.',
-    serpCap: 'Google results for “consultar rui”: unofficial domains (sisben-gov.co, consultarui.com), Facebook, and mintrabajo.gov.co appear above the DNP — and ventanillasocial.dnp.gov.co doesn’t show up.',
+    serpCap: 'Google results for “consultar rui”: unofficial domains appear, and ventanillasocial.dnp.gov.co doesn’t show up.',
     journeyCap: '5-stage citizen journey map built around persona Marleny (48, mobile-first). Lowest emotional points: understanding the RUI and hunting for the lookup behind a login prompt.',
     demo1Tag: 'Accessibility & hierarchy',
     demo1Title: 'Try the contrast & accessibility upgrade',
-    demo1Lead: 'The baseline portal failed WCAG AA on navigation (2.2:1), login (3.7:1), and helper copy (3.0:1). Toggle between the original colors and GOV.CO UI Kit 9.2 tokens—or test the live font-scaling and high-contrast toolbar from the mobile prototype.',
+    demo1Lead: 'The baseline portal failed WCAG AA on navigation (2.2:1), login (3.7:1), and helper copy (3.0:1). Toggle between the original colors and GOV.CO UI Kit tokens—or test the live font-scaling and high-contrast toolbar from the mobile prototype.',
     demo1TitleBar: 'Preview',
-    beforeBtn: 'Before (Current)',
-    afterBtn: 'After (GOV.CO 9.2)',
+    beforeBtn: 'Before',
+    afterBtn: 'After',
     hcBtn: 'High contrast',
     rowNav: 'Navigation menu',
     rowLogin: 'Login / secondary button',
@@ -82,7 +81,7 @@ const COPY = {
     ruiNext: '<strong>Need context?</strong> Sign in only if you want to inspect the data used to calculate this group—or visit <strong>Ayuda &amp; Sisbén offices</strong> if your information does not match.',
     ruiAgain: 'Check another ID',
     dsTag: 'Design system & wireframes',
-    dsTitle: 'Specs grounded in GOV.CO UI Kit 9.2',
+    dsTitle: 'Specs grounded in the GOV.CO UI Kit',
     dsLead: 'Every token, typographic step, button state, and spacing rule was documented for handoff. Click any sheet to inspect it at full size.',
     gallery: [
       { img: tokensImg, alt: 'Color tokens sheet for Ventanilla Social', cap: 'Semantic color tokens separating Action (Cobalt), decorative Identity colors, Text, Surfaces, and States.' },
@@ -131,12 +130,11 @@ const COPY = {
     },
   },
   es: {
-    crumb: 'Caso de estudio — Ventanilla Social',
     back: 'Cerrar',
     copyLink: 'Copiar enlace',
     copied: '¡Copiado!',
     title: 'Rediseño de la Ventanilla Social del DNP',
-    lead: 'En plena transición del Sisbén IV al Registro Universal de Ingresos (RUI), millones de hogares necesitaban saber en qué grupo quedaron. En lugar de eso, encontraban muros de inicio de sesión, contraste de 2,2:1 y sitios no oficiales. Audité el portal, entrevisté ciudadanos, reestructuré la arquitectura y prototipé una consulta WCAG AA basada en el Kit UI 9.2 de GOV.CO.',
+    lead: 'En plena transición del Sisbén IV al Registro Universal de Ingresos (RUI), millones de hogares necesitaban saber en qué grupo quedaron. En lugar de eso, encontraban muros de inicio de sesión, contraste de 2,2:1 y sitios no oficiales. Audité el portal, entrevisté ciudadanos, reestructuré la arquitectura y prototipé una consulta WCAG AA basada en el Kit UI de GOV.CO, el sistema de diseño oficial del Estado colombiano (MinTIC) que unifica identidad, usabilidad y accesibilidad en los sitios públicos.',
     meta: [
       { k: 'Rol', v: 'UX/UI + prototipo' },
       { k: 'Contexto', v: 'Académico' },
@@ -145,21 +143,21 @@ const COPY = {
     ],
     kpis: [
       { v: '23', l: 'Problemas de usabilidad', cls: '' },
-      { v: '0 / 2', l: 'Lograron consultar sin ayuda', cls: '' },
+      { v: '0 / 2', l: 'Lograban consultar sin ayuda', cls: '' },
       { v: '11 → 3', l: 'Secciones en la portada', cls: 'cs-kpi-accent' },
       { v: '2,2 → 14,8:1', l: 'Contraste del menú', cls: 'cs-kpi-teal' },
     ],
     hookTag: 'El problema',
     hookTitle: 'La búsqueda llevaba a un sitio falso',
     hookBody: 'Al buscar “consultar RUI” en Google, el sitio oficial <code>ventanillasocial.dnp.gov.co</code> no aparecía. Las dos personas entrevistadas abrieron una página no oficial (<code>ventanillasocial.co</code>) y una incluso escribió allí su número de documento. Ya en el portal real, ninguna logró consultar sola porque el botón decía “Consulta Sisbén” y otro acceso exigía iniciar sesión.',
-    serpCap: 'Resultados en Google al buscar “consultar rui”: aparecen sitios no oficiales (sisben-gov.co, consultarui.com), Facebook y mintrabajo.gov.co, y ventanillasocial.dnp.gov.co ni siquiera figura.',
+    serpCap: 'Resultados en Google para “consultar rui”: aparecen sitios no oficiales y ventanillasocial.dnp.gov.co ni siquiera figura.',
     journeyCap: 'Mapa de recorrido de 5 etapas basado en Marleny (48 años, uso móvil). Los puntos más bajos: entender el RUI y buscar la consulta detrás de un inicio de sesión.',
     demo1Tag: 'Accesibilidad y jerarquía',
     demo1Title: 'Prueba la mejora de contraste y accesibilidad',
-    demo1Lead: 'El sitio actual no cumplía WCAG AA en el menú (2,2:1), el botón de ingreso (3,7:1) ni el texto de apoyo (3,0:1). Alterna entre los colores originales y los tokens del Kit UI 9.2 de GOV.CO, o prueba la barra de tamaño de letra y alto contraste del prototipo móvil.',
+    demo1Lead: 'El sitio actual no cumplía WCAG AA en el menú (2,2:1), el botón de ingreso (3,7:1) ni el texto de apoyo (3,0:1). Alterna entre los colores originales y los tokens del GOV.CO UI Kit, o prueba la barra de tamaño de letra y alto contraste del prototipo móvil.',
     demo1TitleBar: 'Vista previa',
-    beforeBtn: 'Antes (Actual)',
-    afterBtn: 'Después (GOV.CO 9.2)',
+    beforeBtn: 'Antes',
+    afterBtn: 'Después',
     hcBtn: 'Alto contraste',
     rowNav: 'Menú de navegación',
     rowLogin: 'Botón de ingreso / secundario',
@@ -200,14 +198,14 @@ const COPY = {
     ruiNext: '<strong>¿Quiere saber por qué?</strong> Ingrese a su cuenta solo si desea revisar la información del cálculo, o vaya a <strong>Ayuda y oficinas del Sisbén</strong> si sus datos no coinciden.',
     ruiAgain: 'Hacer otra consulta',
     dsTag: 'Sistema de diseño y wireframes',
-    dsTitle: 'Especificaciones basadas en el Kit UI 9.2 de GOV.CO',
+    dsTitle: 'Especificaciones basadas en el GOV.CO UI Kit',
     dsLead: 'Documenté tokens de color, escala tipográfica, estados de botones y cuadrícula para facilitar el handoff. Haz clic en cualquier lámina para verla en grande.',
     gallery: [
       { img: tokensImg, alt: 'Tokens de color de Ventanilla Social', cap: 'Tokens semánticos: Acción (cobalto), Identidad decorativa, Texto, Superficies y Estados.' },
       { img: typographyImg, alt: 'Escala tipográfica con Nunito Sans y Verdana', cap: 'Escala tipográfica: Nunito Sans para títulos/botones y Verdana (mínimo 14 px) para lectura.' },
       { img: buttonsImg, alt: 'Estados y anatomía de botones', cap: 'Anatomía y estados (Normal, Hover, Foco, Deshabilitado): 48 px de alto (mín. 44×44 px) y foco de 3 px.' },
       { img: spacingImg, alt: 'Espaciado de 8 px y cuadrícula responsiva', cap: 'Escala de 8 px con cuadrícula de 12 columnas en escritorio y 1 columna con margen de 16 px en móvil.' },
-      { img: contrastImg, alt: 'Comparación de contraste antes y después', cap: 'Mejoras de contraste medidas frente al mínimo 4,5:1 del Kit UI 9.2 de GOV.CO.' },
+      { img: contrastImg, alt: 'Comparación de contraste antes y después', cap: 'Mejoras de contraste medidas frente al mínimo 4,5:1 del GOV.CO UI Kit.' },
       { img: wireframesMobileImg, alt: 'Wireframes de baja fidelidad en celular', cap: 'Wireframes móviles de baja fidelidad: inicio, menú, guía del RUI, preguntas frecuentes y ayuda.' },
     ],
     outTag: 'Resultados y siguientes pasos',
@@ -320,8 +318,10 @@ export function initCaseStudy(lenis) {
     const t = COPY[state.lang]
     topbar.innerHTML = `
       <div class="dossier-topbar-left">
-        <button type="button" class="dossier-close-btn" id="dossier-close"><span class="dossier-back-arrow" aria-hidden="true">←</span><span>${t.back}</span></button>
-        <span class="dossier-crumb">${t.crumb}</span>
+        <button type="button" class="win-close-btn" id="dossier-close">
+          <span class="dossier-back-arrow" aria-hidden="true">←</span>
+          <span>${t.back}</span>
+        </button>
       </div>
       <div class="dossier-topbar-right">
         <button type="button" class="dossier-copy-btn" id="dossier-copy">${t.copyLink}</button>
@@ -643,7 +643,7 @@ export function initCaseStudy(lenis) {
         <h2>${t.demo2Title}</h2>
         <p>${t.demo2Lead}</p>
         <div class="rui-frame">
-          <div class="rui-govbar"><span>GOV.CO</span><span>Ventanilla Social</span></div>
+          <div class="rui-govbar"><span>GOV.CO</span></div>
           <div id="rui-box">${renderRuiContent()}</div>
         </div>
       </section>
