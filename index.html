@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" href="/logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farid Ardila | Portfolio</title>
-  
+
   <!-- Primary Meta Tags -->
   <meta name="title" content="Farid Ardila | Portfolio" />
   <meta name="description" content="Systems & Computing Engineering student at Universidad Nacional de Colombia. Software developer, full-stack systems, automation & machine learning." />
@@ -35,292 +35,203 @@
 </head>
 
 <body>
-  <!-- PANTALLA DE INICIO (WELCOME SCREEN) -->
-  <div id="welcome-screen" class="welcome-screen">
-    <div class="welcome-content">
-      <span class="welcome-text" aria-live="polite"></span>
-      <span class="welcome-cursor" aria-hidden="true">|</span>
-    </div>
-    <button class="welcome-scroll-btn" type="button" aria-label="Scroll to main content">
-      <span class="scroll-text">scroll</span>
-      <svg class="scroll-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-    </button>
-  </div>
-
-  <header class="navbar">
-    <a href="#" class="logo" aria-label="Home">
-      <img src="/src/assets/logo.png" alt="Farid Ardila Logo" />
+  <!-- NAVEGACIÓN FLOTANTE + SELECTOR DE IDIOMA -->
+  <header class="topbar">
+    <a href="#top" class="logo" aria-label="Back to top">
+      <img src="/src/assets/logo.png" alt="Farid Ardila logo" />
     </a>
-    <nav>
-      <ul class="nav-links">
-        <li><a href="#about">about</a></li>
-        <li><a href="#projects">projects</a></li>
-        <li><a href="/src/assets/cv2.pdf" target="_blank" rel="noopener noreferrer">cv</a></li>
-        <li><a href="mailto:faridardila22@gmail.com">contact</a></li>
-      </ul>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#wins">Wins</a>
+      <a href="#contact">Contact</a>
     </nav>
-  </header>
-  <main>
-    <section id="about" class="hero">
-      <div class="hero-card">
-        <img src="/src/assets/hero-waves.svg" alt="" class="hero-waves" aria-hidden="true" />
-
-        <h1 class="hero-title">
-          <span class="first-name">Farid</span>
-          <span class="last-name">Ardila</span>
-        </h1>
-
-        <img src="/src/assets/portrait.png" alt="Portrait of Farid Ardila" class="hero-portrait" />
-      </div>
-      <div class="hero-details">
-        <div class="hero-roles">
-          <p>software developer</p>
-          <p>systems engineer</p>
-        </div>
-        <p class="hero-bio">
-          Systems and Computing Engineering student at Universidad Nacional de Colombia, passionate about software engineering, system architecture, and language learning.
-Hands-on experience in full-stack development, business process automation, and scalable software solutions (Node.js, Java, Python, React, SQL, networking & cloud tools). Currently diving deeper into Machine Learning algorithms and data-driven systems to bridge traditional software engineering with intelligent applications.
-        </p>
-      </div>
-    </section>
-
-
-    <section id="projects" class="projects">
-      <div class="projects-title-section reveal">
-        <h2 class="projects-title">Check out my&nbsp; <span class="script-text project-typewriter">work</span><span class="typewriter-cursor" aria-hidden="true">|</span></h2>
-        <p class="projects-subtitle">Focused on creativity</p>
-      </div>
-
-      <div class="projects-grid">
-        <a href="https://github.com/10scar/sistemas-de-informacion-senselife" target="_blank" rel="noopener noreferrer" class="project-card featured reveal">
-          <div class="card-media">
-            <img src="/src/assets/senselife.png" alt="SenseLife preview" />
-          </div>
-          <div class="card-content">
-            <h3>Senselife</h3>
-            <p>Information system focused on real-time heart rate and respiratory rate monitoring for critically ill newborns.</p>
-            <div class="card-tags">
-              <span>PHP</span>
-              <span>FastAPI</span>
-              <span>PostgreSQL</span>
-            </div>
-          </div>
-        </a>
-        <a href="https://github.com/cristoferOrdonez/Aquanova-FrontEnd" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="card-media">
-            <img src="/src/assets/aquanova.png" alt="Aquanova preview" />
-          </div>
-          <div class="card-content">
-            <h3>Aquanova</h3>
-            <p>Territorial management and digital twin platform for water resource conservation. Integrates interactive GIS mapping, data analytics, and geospatial visualization.</p>
-            <div class="card-tags">
-              <span>React</span>
-              <span>Node.js</span>
-              <span>GIS</span>
-            </div>
-          </div>
-        </a>
-        <a href="https://github.com/YonyChaparro/JavaLi" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="card-media">
-            <img src="/src/assets/posya.png" alt="PosYa! preview" />
-          </div>
-          <div class="card-content">
-            <h3>PosYa!</h3>
-            <p>Comprehensive desktop Point of Sale (POS) system for small businesses in Colombia. Automates sales, inventory management, and electronic invoicing.</p>
-            <div class="card-tags">
-              <span>Typescript</span>
-              <span>Express</span>
-              <span>Factus API</span>
-            </div>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section id="experience" class="experience">
-      <div class="experience-container">
-
-        <!-- COLUMNA IZQUIERDA: La imagen pegajosa (Sticky) -->
-        <div class="experience-media reveal">
-          <div class="image-wrapper">
-            <img src="/src/assets/1cchampionship.jpg" alt="Professionals Championship Saint Petersburg" class="exp-img" id="current-exp-img" />
-          </div>
-        </div>
-
-        <!-- COLUMNA DERECHA: Encabezado + Timeline -->
-        <div class="experience-content reveal">
-
-          <!-- Encabezado con Título + Bio -->
-          <div class="experience-header">
-            <h2 class="section-title">
-              My <span class="script-text exp-typewriter">experience</span><span class="typewriter-cursor" aria-hidden="true">|</span>
-            </h2>
-            <p class="experience-intro">
-              Systems engineer focused on software development, hackathons, and building high-impact solutions.
-            </p>
-          </div>
-
-          <!-- Lista tipo Timeline con la línea guía continua -->
-          <div class="timeline-list">
-
-            <!-- Ítem 1 (Activo por defecto) -->
-            <article class="timeline-item active" data-image="/src/assets/1cchampionship.jpg">
-              <h3 class="timeline-title">Professionals Championship - Saint Petersburg</h3>
-              <div class="timeline-body">
-                <p>Awarded 2nd Place globally at the Professionals Championship 2024 Finals in Saint Petersburg, competing in the Business Process Automation for Organizations skill category.</p>
-              </div>
-            </article>
-
-            <!-- Ítem 2 -->
-             <article class="timeline-item" data-image="/src/assets/second_championship.png">
-              <h3 class="timeline-title">1C International Programming Contest - Moscow</h3>
-              <div class="timeline-body">
-                <p>Hosted in Moscow, the final brought together 230 top students selected from over 5,000 participants across regional and national rounds. The contest was based in the field of business process automation and IT education.</p>
-              </div>
-            </article>
-            
-            <!-- Ítem 3 -->
-            <article class="timeline-item" data-image="/src/assets/hackathon.png">
-              <h3 class="timeline-title">Innova-TIC 2025 Hackathon Winner</h3>
-              <div class="timeline-body">
-                <p>Winner at the Innova-TIC Bogotá Hackathon 2025, organized by Young Water Solutions and Cewas in partnership with the Bogotá Water and Sewerage Company (EAAB).</p>
-              </div>
-            </article>
-
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- SECCIÓN IDIOMAS (Constelación de Nodos) -->
-    <section id="languages" class="languages reveal">
-      <div class="languages-container">
-        <!-- Lienzo SVG para las conexiones discontinuas que enlazan los nodos -->
-        <svg class="constellation-svg" aria-hidden="true"></svg>
-
-        <!-- Nodo Central: Título + Descripción -->
-        <div class="languages-hub">
-          <h2 class="languages-title">
-            bored? learn <br />
-            <span class="script-text lang-typewriter">languages</span><span class="typewriter-cursor" aria-hidden="true">|</span>
-          </h2>
-          <p class="languages-desc">
-            Passionate about learning languages, I have found a desire to share my love with people by teaching how to aquire a language in different ways, integrating it into your life.
-          </p>
-        </div>
-
-        <!-- Nodos de Banderas Circulares -->
-        <div class="flag-node flag-turkey" data-flag="turkey" data-name="Türkçe">
-          <div class="flag-circle">
-            <img src="/src/assets/turkish_flag.webp" alt="Flag of Turkey" />
-          </div>
-          <span class="flag-tooltip">Türkçe</span>
-        </div>
-
-        <div class="flag-node flag-usa" data-flag="usa" data-name="English">
-          <div class="flag-circle">
-            <img src="/src/assets/usa_flag.png" alt="Flag of the United States" />
-          </div>
-          <span class="flag-tooltip">English</span>
-        </div>
-
-        <div class="flag-node flag-italy" data-flag="italy" data-name="Italiano">
-          <div class="flag-circle">
-            <img src="/src/assets/italy_flag.png" alt="Flag of Italy" />
-          </div>
-          <span class="flag-tooltip">Italiano</span>
-        </div>
-
-        <div class="flag-node flag-france" data-flag="france" data-name="Français">
-          <div class="flag-circle">
-            <img src="/src/assets/france-flag.webp" alt="Flag of France" />
-          </div>
-          <span class="flag-tooltip">Français</span>
-        </div>
-
-        <div class="flag-node flag-spain" data-flag="spain" data-name="Español">
-          <div class="flag-circle">
-            <img src="/src/assets/spain_flag.webp" alt="Flag of Spain" />
-          </div>
-          <span class="flag-tooltip">Español</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- MARQUESINA INFINITA (create · innovate · implement) -->
-    <div class="marquee reveal" aria-hidden="true">
-      <div class="marquee-track">
-        <div class="marquee-group">
-          <span class="marquee-accent">create</span>
-          <span class="marquee-dot">·</span>
-          <span>innovate</span>
-          <span class="marquee-dot">·</span>
-          <span>implement</span>
-          <span class="marquee-dot">·</span>
-          <span class="marquee-accent">create</span>
-          <span class="marquee-dot">·</span>
-          <span>innovate</span>
-          <span class="marquee-dot">·</span>
-          <span>implement</span>
-          <span class="marquee-dot">·</span>
-          <span class="marquee-accent">create</span>
-          <span class="marquee-dot">·</span>
-          <span>innovate</span>
-          <span class="marquee-dot">·</span>
-          <span>implement</span>
-          <span class="marquee-dot">·</span>
-        </div>
-        <div class="marquee-group" aria-hidden="true">
-          <span class="marquee-accent">create</span>
-          <span class="marquee-dot">·</span>
-          <span>innovate</span>
-          <span class="marquee-dot">·</span>
-          <span>implement</span>
-          <span class="marquee-dot">·</span>
-          <span class="marquee-accent">create</span>
-          <span class="marquee-dot">·</span>
-          <span>innovate</span>
-          <span class="marquee-dot">·</span>
-          <span>implement</span>
-          <span class="marquee-dot">·</span>
-          <span class="marquee-accent">create</span>
-          <span class="marquee-dot">·</span>
-          <span>innovate</span>
-          <span class="marquee-dot">·</span>
-          <span>implement</span>
-          <span class="marquee-dot">·</span>
-        </div>
-      </div>
+    <div class="lang-switch" role="group" aria-label="Page language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="it" aria-pressed="false">IT</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="tr" aria-pressed="false">TR</button>
     </div>
+  </header>
 
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          <span class="hero-hi" data-i18n="hi">Hello!</span>
+          <span data-i18n="name">I’m Farid</span>
+        </h1>
+        <p class="hero-sub" data-i18n-html="sub">I'm a <strong>UI/UX designer and developer</strong> studying Systems &amp; Computing Engineering at Universidad Nacional de Colombia. I turn complex problems, from newborn health monitoring to water conservation, into <strong>clear, usable interfaces</strong>, and I build them myself. <strong>2nd place worldwide</strong> at the 2024 Professionals Championship and <strong>1st place at the Innova-TIC Hackathon</strong>.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#work" data-i18n="see">See my work</a>
+          <a class="btn cv-link" href="/src/assets/cv2.pdf" target="_blank" rel="noopener noreferrer" data-i18n="cv">Download CV</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-geo-teal" aria-hidden="true"></div>
+        <div class="hero-geo-arch" aria-hidden="true"></div>
+        <div class="hero-geo-yellow" aria-hidden="true"></div>
+        <svg class="hero-geo-curve" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M18 96 C 28 38, 68 18, 100 22" stroke="#3aa89c" stroke-width="5" stroke-linecap="round" />
+          <circle cx="100" cy="22" r="5.5" fill="#c52929" stroke="#141414" stroke-width="2" />
+        </svg>
+        <div class="hero-photo"><img src="/src/assets/portrait.png" alt="Portrait of Farid Ardila" /></div>
+      </div>
+    </section>
+
+    <!-- PROYECTOS (BENTO) -->
+    <section class="section" id="work">
+      <h2 class="section-title" data-i18n="work">Selected work</h2>
+      <div class="bento">
+        <a class="tile tile-featured" href="#case/ventanilla-social" data-open-case="ventanilla-social">
+          <div class="tile-featured-copy">
+            <h3 data-i18n="vs_title">Ventanilla Social (DNP)</h3>
+            <p data-i18n="vs_desc">Rebuilding Colombia’s social welfare lookup to remove login walls, fix 2.2:1 contrast, and protect citizens from lookalike sites.</p>
+            <div class="tile-featured-meta">
+              <span class="tile-pill" data-i18n="vs_cta">Read case study →</span>
+            </div>
+          </div>
+          <div class="tile-featured-preview" aria-hidden="true">
+            <span class="preview-stamp" data-i18n="vs_stamp">no login wall!</span>
+            <div class="mini-browser">
+              <div class="mini-govbar">GOV.CO</div>
+              <div class="mini-a11y"><span>A+ Aumentar</span><span>A− Reducir</span><span>Contraste</span></div>
+              <div class="mini-nav">
+                <span class="mini-brand">VS</span>
+                <div class="mini-nav-links">
+                  <span>Consultar</span>
+                  <span>RUI</span>
+                  <span>Ayuda</span>
+                </div>
+                <span class="mini-nav-cta">Ingresar</span>
+              </div>
+              <div class="mini-hero">
+                <div class="mini-hero-text">
+                  <div class="mini-heading">Consulte su clasificación en el RUI</div>
+                  <div class="mini-desc">Sin iniciar sesión y en lenguaje claro.</div>
+                  <div class="mini-btn-primary">Consultar mi clasificación</div>
+                </div>
+                <div class="mini-hero-emblem" aria-hidden="true">
+                  <span class="emblem-ring emblem-ring-amber"></span>
+                  <span class="emblem-ring emblem-ring-teal"></span>
+                  <span class="emblem-core">RUI</span>
+                </div>
+              </div>
+              <div class="mini-cards">
+                <div class="mini-card"><strong>El RUI</strong><span>Qué es</span></div>
+                <div class="mini-card"><strong>Sisbén y RSH</strong><span>Diferencias</span></div>
+                <div class="mini-card"><strong>Su ingreso</strong><span>Cómo se calcula</span></div>
+              </div>
+            </div>
+          </div>
+        </a>
+        <a class="tile tile-featured tile-senselife" href="https://github.com/10scar/sistemas-de-informacion-senselife" target="_blank" rel="noopener noreferrer">
+          <div class="tile-featured-copy">
+            <h3>Senselife</h3>
+            <p data-i18n="sl_desc">Real-time heart and respiratory rate monitoring for critically ill newborns.</p>
+            <div class="tile-featured-meta">
+              <span class="tile-pill" data-i18n="gh_cta">View on GitHub ↗</span>
+            </div>
+          </div>
+          <div class="tile-featured-preview" aria-hidden="true">
+            <div class="mini-browser mini-browser-img">
+              <img src="/src/assets/senselife.png" alt="Senselife dashboard preview" />
+            </div>
+          </div>
+        </a>
+        <a class="tile tile-featured tile-aquanova" href="https://github.com/cristoferOrdonez/Aquanova-FrontEnd" target="_blank" rel="noopener noreferrer">
+          <div class="tile-featured-copy">
+            <h3>Aquanova</h3>
+            <p data-i18n="aq_desc">Digital twin platform for water conservation, with interactive maps and geospatial analytics.</p>
+            <div class="tile-featured-meta">
+              <span class="tile-pill" data-i18n="gh_cta">View on GitHub ↗</span>
+            </div>
+          </div>
+          <div class="tile-featured-preview" aria-hidden="true">
+            <!-- TODO: reemplazar por una captura real de Aquanova cuando la tengas -->
+            <div class="mini-browser mini-aqua">
+              <div class="mini-aqua-bar">
+                <span class="mini-aqua-brand">Aquanova</span>
+                <span class="mini-aqua-tag">GIS · Digital Twin</span>
+              </div>
+              <div class="mini-aqua-map">
+                <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect width="360" height="150" fill="#e9f4f2" />
+                  <path d="M-10 42 C 65 24, 118 76, 198 52 C 268 30, 310 68, 375 40" stroke="#3aa89c" stroke-opacity="0.32" stroke-width="1.5" />
+                  <path d="M-10 88 C 72 64, 130 112, 212 86 C 282 64, 315 104, 375 78" stroke="#3aa89c" stroke-opacity="0.32" stroke-width="1.5" />
+                  <path d="M-10 128 C 68 108, 138 140, 224 120 C 292 104, 326 132, 375 112" stroke="#3aa89c" stroke-opacity="0.28" stroke-width="1.5" />
+                  <path d="M40 160 C 90 100, 148 92, 184 58 C 218 26, 260 16, 318 -10 L 348 16 C 290 42, 246 58, 210 92 C 174 126, 116 128, 72 162 Z" fill="#3aa89c" fill-opacity="0.35" stroke="#0e6f65" stroke-width="2" />
+                  <circle cx="186" cy="56" r="6" fill="#c52929" stroke="#fff" stroke-width="2" />
+                  <circle cx="242" cy="40" r="5" fill="#0943b5" stroke="#fff" stroke-width="2" />
+                  <circle cx="136" cy="108" r="5" fill="#0e6f65" stroke="#fff" stroke-width="2" />
+                </svg>
+                <div class="mini-aqua-stats">
+                  <div><strong>3</strong><span>basins</span></div>
+                  <div><strong>Live</strong><span>sensors</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+        <a class="tile tile-featured tile-posya" href="https://github.com/YonyChaparro/JavaLi" target="_blank" rel="noopener noreferrer">
+          <div class="tile-featured-copy">
+            <h3>PosYa!</h3>
+            <p data-i18n="py_desc">Point of sale for small Colombian businesses: sales, inventory and electronic invoicing.</p>
+            <div class="tile-featured-meta">
+              <span class="tile-pill" data-i18n="gh_cta">View on GitHub ↗</span>
+            </div>
+          </div>
+          <div class="tile-featured-preview" aria-hidden="true">
+            <div class="mini-browser mini-browser-contain">
+              <img src="/src/assets/posya.png" alt="PosYa! preview" />
+            </div>
+          </div>
+        </a>
+        <a class="tile tile-more" href="https://github.com/faridardila" target="_blank" rel="noopener noreferrer">
+          <h3 data-i18n="more_title">More experiments</h3>
+          <p data-i18n="more_desc">Code, side projects and prototypes on GitHub</p>
+          <span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- LOGROS -->
+    <section class="section" id="wins">
+      <h2 class="section-title" data-i18n="wins">Wins</h2>
+      <div class="stats">
+        <article class="stat stat-1">
+          <span class="stat-big">2nd</span>
+          <h3>Professionals Championship</h3>
+          <p>worldwide · Business Process Automation</p>
+        </article>
+        <article class="stat stat-2">
+          <span class="stat-big">230</span>
+          <h3>1C International Programming Contest</h3>
+          <p>finalists out of 5,000+ students</p>
+        </article>
+        <article class="stat stat-3">
+          <span class="stat-big">1st</span>
+          <h3>Innova-TIC Hackathon</h3>
+          <p>Innova-TIC Hackathon, Bogotá</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="contact" id="contact">
+      <h2 class="contact-title" data-i18n="talk">Got an idea? Let’s talk.</h2>
+      <div class="actions">
+        <a class="btn btn-light" href="mailto:faridardila22@gmail.com">faridardila22@gmail.com</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/faridardila/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="btn btn-ghost" href="https://github.com/faridardila" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </section>
   </main>
 
-  <footer class="footer reveal">
-    <p class="footer-copy">© 2026 Farid Ardila. All rights reserved.</p>
-    <div class="footer-socials">
-      <a href="https://www.linkedin.com/in/faridardila/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="social-link">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
-          <rect x="2" y="9" width="4" height="12"/>
-          <circle cx="4" cy="4" r="2"/>
-        </svg>
-      </a>
-      <a href="https://github.com/faridardila" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="social-link">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
-        </svg>
-      </a>
-      <a href="mailto:faridardila22@gmail.com" aria-label="Email" class="social-link">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect width="20" height="16" x="2" y="4" rx="2"/>
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-        </svg>
-      </a>
-    </div>
-  </footer>
+  <footer class="footer">© 2026 Farid Ardila · Designed &amp; built by me</footer>
+
+  <div id="dossier-root"></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

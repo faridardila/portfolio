@@ -1,22 +1,20 @@
 import './style.css'
+import './case-study.css'
 import 'lenis/dist/lenis.css'
 import Lenis from 'lenis'
 import cvPdf from './assets/cv2.pdf'
+import { initCaseStudy } from './case-study.js'
 
-// Importación de imágenes de experiencia para empaquetado de producción en Vite
-import expImg1 from './assets/1cchampionship.jpg'
-import expImg2 from './assets/second_championship.png'
-import expImg3 from './assets/hackathon.png'
-
-const cvLink = document.querySelector('.nav-links a[href*="cv"]');
+// Enlace al CV empaquetado por Vite
+const cvLink = document.querySelector('.cv-link');
 if (cvLink) {
   cvLink.href = cvPdf;
 }
 
 // Configuración de Lenis: Scroll con inercia y desaceleración suave (Momentum)
 const lenis = new Lenis({
-  duration: 1.2, // Duración del planeo en segundos
-  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Curva de desaceleración exponencial
+  duration: 1.2,
+  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   smoothWheel: true,
   touchMultiplier: 2,
 });
@@ -28,463 +26,121 @@ function raf(time) {
 
 requestAnimationFrame(raf);
 
-// Navegación suave con Lenis al hacer clic en enlaces internos (#about, #projects, #)
+// Navegación suave con Lenis al hacer clic en enlaces internos
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', (e) => {
     const hash = anchor.getAttribute('href');
-    if (!hash) return;
+    if (!hash || hash.startsWith('#case/')) return;
     if (hash === '#' || hash === '#top') {
       e.preventDefault();
-      lenis.scrollTo(0, { offset: 0 });
+      lenis.scrollTo(0);
       return;
     }
     const target = document.querySelector(hash);
     if (target) {
       e.preventDefault();
-      lenis.scrollTo(target, { offset: -75 });
+      lenis.scrollTo(target, { offset: -90 });
     }
   });
 });
 
 /* ==========================================================================
-   PANTALLA DE INICIO (WELCOME SCREEN) - TYPEWRITER & CORTINA
+   SELECTOR DE IDIOMA: traduce los titulares marcados con data-i18n
    ========================================================================== */
-function initWelcomeScreen() {
-  const welcomeScreen = document.querySelector('#welcome-screen');
-  const welcomeText = document.querySelector('.welcome-text');
-  const scrollBtn = document.querySelector('.welcome-scroll-btn');
-  if (!welcomeScreen || !welcomeText) return;
+// `sub` lleva <strong> para resaltar lo importante; se inserta con innerHTML (texto propio, estático)
+const I18N = {
+  en: {
+    hi: 'Hello!', name: 'I’m Farid',
+    sub: 'I’m a <strong>UI/UX designer and developer</strong> studying Systems &amp; Computing Engineering at Universidad Nacional de Colombia. I turn complex problems, from newborn health monitoring to water conservation, into <strong>clear, usable interfaces</strong>, and I build them myself. <strong>2nd place worldwide</strong> at the 2024 Professionals Championship and <strong>1st place at the Innova-TIC Hackathon</strong>.',
+    work: 'Selected work', wins: 'Wins', talk: 'Got an idea? Let’s talk.', see: 'See my work', cv: 'Download CV',
+    vs_title: 'Ventanilla Social (DNP)',
+    vs_desc: 'Rebuilding Colombia’s social welfare lookup to remove login walls, fix 2.2:1 contrast, and protect citizens from lookalike sites.',
+    vs_cta: 'Read case study →',
+    vs_stamp: 'no login wall!',
+    gh_cta: 'View on GitHub ↗',
+    sl_desc: 'Real-time heart and respiratory rate monitoring for critically ill newborns.',
+    aq_desc: 'Digital twin platform for water conservation, with interactive maps and geospatial analytics.',
+    py_desc: 'Point of sale for small Colombian businesses: sales, inventory and electronic invoicing.',
+    more_title: 'More experiments',
+    more_desc: 'Code, side projects and prototypes on GitHub',
+  },
+  es: {
+    hi: '¡Hola!', name: 'Soy Farid',
+    sub: 'Soy <strong>diseñador UI/UX y desarrollador</strong>, estudiante de Ingeniería de Sistemas y Computación en la Universidad Nacional de Colombia. Convierto problemas complejos, desde el monitoreo de recién nacidos hasta la conservación del agua, en <strong>interfaces claras y fáciles de usar</strong>, y las construyo yo mismo. <strong>2.º lugar mundial</strong> en el Professionals Championship 2024 y <strong>1.er lugar en el Hackathon Innova-TIC</strong>.',
+    work: 'Trabajo seleccionado', wins: 'Logros', talk: '¿Tienes una idea? Hablemos.', see: 'Ver mi trabajo', cv: 'Descargar CV',
+    vs_title: 'Ventanilla Social (DNP)',
+    vs_desc: 'Rediseño del portal del DNP para consultar el RUI sin iniciar sesión, corregir el contraste 2,2:1 y evitar sitios falsos.',
+    vs_cta: 'Ver caso de estudio →',
+    vs_stamp: '¡sin login!',
+    gh_cta: 'Ver en GitHub ↗',
+    sl_desc: 'Monitoreo en tiempo real de frecuencia cardíaca y respiratoria para recién nacidos críticos.',
+    aq_desc: 'Gemelo digital para la conservación del agua, con mapas interactivos y analítica geoespacial.',
+    py_desc: 'Punto de venta para pequeños negocios colombianos: ventas, inventario y facturación electrónica.',
+    more_title: 'Más experimentos',
+    more_desc: 'Código, proyectos paralelos y prototipos en GitHub',
+  },
+  it: {
+    hi: 'Ciao!', name: 'Sono Farid',
+    sub: 'Sono un <strong>UI/UX designer e sviluppatore</strong> e studio Ingegneria dei Sistemi e Informatica all’Universidad Nacional de Colombia. Trasformo problemi complessi, dal monitoraggio dei neonati alla tutela dell’acqua, in <strong>interfacce chiare e facili da usare</strong>, e le sviluppo io stesso. <strong>2° posto mondiale</strong> al Professionals Championship 2024 e <strong>1° posto all’Hackathon Innova-TIC</strong>.',
+    work: 'Lavori selezionati', wins: 'Traguardi', talk: 'Hai un’idea? Parliamone.', see: 'Guarda i miei lavori', cv: 'Scarica il CV',
+    vs_title: 'Ventanilla Social (DNP)',
+    vs_desc: 'Ripensare il portale del welfare colombiano per eliminare il login obbligatorio, correggere il contrasto 2,2:1 ed evitare siti falsi.',
+    vs_cta: 'Leggi il caso studio →',
+    vs_stamp: 'zero login!',
+    gh_cta: 'Vedi su GitHub ↗',
+    sl_desc: 'Monitoraggio in tempo reale di frequenza cardiaca e respiratoria per neonati critici.',
+    aq_desc: 'Gemello digitale per la tutela dell’acqua, con mappe interattive e analisi geospaziale.',
+    py_desc: 'Punto vendita per piccole attività colombiane: vendite, inventario e fatturazione elettronica.',
+    more_title: 'Altri esperimenti',
+    more_desc: 'Codice, progetti paralleli e prototipi su GitHub',
+  },
+  fr: {
+    hi: 'Bonjour !', name: 'Je suis Farid',
+    sub: 'Je suis <strong>designer UI/UX et développeur</strong>, étudiant en ingénierie des systèmes et informatique à l’Universidad Nacional de Colombia. Je transforme des problèmes complexes, du suivi des nouveau-nés à la préservation de l’eau, en <strong>interfaces claires et faciles à utiliser</strong>, que je développe moi-même. <strong>2e place mondiale</strong> au Professionals Championship 2024 et <strong>1re place au Hackathon Innova-TIC</strong>.',
+    work: 'Projets choisis', wins: 'Distinctions', talk: 'Une idée ? Parlons-en.', see: 'Voir mes projets', cv: 'Télécharger le CV',
+    vs_title: 'Ventanilla Social (DNP)',
+    vs_desc: 'Refonte du portail social colombien : consultation sans connexion, contraste corrigé (2,2:1 → 14,8:1) et protection contre les faux sites.',
+    vs_cta: 'Lire l’étude de cas →',
+    vs_stamp: 'sans login !',
+    gh_cta: 'Voir sur GitHub ↗',
+    sl_desc: 'Suivi en temps réel des fréquences cardiaque et respiratoire pour nouveau-nés critiques.',
+    aq_desc: 'Jumeau numérique pour la préservation de l’eau, avec cartes interactives et analyse géospatiale.',
+    py_desc: 'Point de vente pour petits commerces colombiens : ventes, stock et facturation électronique.',
+    more_title: 'Autres expériences',
+    more_desc: 'Code, projets annexes et prototypes sur GitHub',
+  },
+  tr: {
+    hi: 'Merhaba!', name: 'Ben Farid',
+    sub: 'Universidad Nacional de Colombia’da Sistem ve Bilgisayar Mühendisliği okuyan bir <strong>UI/UX tasarımcısı ve geliştiricisiyim</strong>. Yenidoğan sağlık takibinden su korumaya kadar karmaşık problemleri <strong>net ve kullanışlı arayüzlere</strong> dönüştürüyor, onları kendim geliştiriyorum. 2024 Professionals Championship’te <strong>dünya ikincisi</strong> ve <strong>Innova-TIC Hackathon’da 1.lik</strong>.',
+    work: 'Seçilmiş işler', wins: 'Başarılar', talk: 'Bir fikrin mi var? Konuşalım.', see: 'İşlerimi gör', cv: 'CV’yi indir',
+    vs_title: 'Ventanilla Social (DNP)',
+    vs_desc: 'Kolombiya sosyal yardım portalında giriş duvarını kaldırmak, 2,2:1 kontrastı düzeltmek ve sahte sitelerden korumak için yeniden tasarım.',
+    vs_cta: 'Vaka analizini oku →',
+    vs_stamp: 'giriş yok!',
+    gh_cta: 'GitHub’da gör ↗',
+    sl_desc: 'Kritik durumdaki yenidoğanlar için gerçek zamanlı kalp ve solunum hızı takibi.',
+    aq_desc: 'Etkileşimli haritalar ve coğrafi analizlerle su koruma için dijital ikiz platformu.',
+    py_desc: 'Küçük Kolombiyalı işletmeler için satış noktası: satış, stok ve elektronik faturalama.',
+    more_title: 'Diğer deneyler',
+    more_desc: 'GitHub’daki kodlar, yan projeler ve prototipler',
+  },
+};
 
-  // Bloqueamos el scroll mientras la cortina esté activa
-  document.body.classList.add('welcome-active');
-  lenis.stop();
-  window.scrollTo(0, 0);
+const caseStudyApi = initCaseStudy(lenis);
 
-  // Idiomas para el ciclo infinito (Inglés, Español, Italiano, Francés, Turco)
-  const words = ['hi!', '¡hola!', 'ciao!', 'salut!', 'merhaba!'];
-  let wordIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-  let timeoutId = null;
-  let isDismissed = false;
-  let isTransitioning = false;
-
-  function typeLoop() {
-    if (isDismissed) return;
-    const currentWord = words[wordIndex];
-
-    if (isDeleting) {
-      charIndex--;
-      welcomeText.textContent = currentWord.substring(0, charIndex);
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
-        timeoutId = setTimeout(typeLoop, 350); // Pausa corta antes de escribir la siguiente
-        return;
-      }
-      timeoutId = setTimeout(typeLoop, 75); // Velocidad de borrado
-    } else {
-      charIndex++;
-      welcomeText.textContent = currentWord.substring(0, charIndex);
-
-      if (charIndex === currentWord.length) {
-        isDeleting = true;
-        timeoutId = setTimeout(typeLoop, 1500); // Pausa con la palabra completa
-        return;
-      }
-      timeoutId = setTimeout(typeLoop, 210); // Velocidad al escribir (más pausada y natural)
-    }
-  }
-
-  // Pequeña pausa inicial de 400ms antes de empezar a escribir
-  timeoutId = setTimeout(typeLoop, 400);
-
-  function dismissWelcome() {
-    if (isDismissed) return;
-    isDismissed = true;
-    isTransitioning = true;
-    if (timeoutId) clearTimeout(timeoutId);
-
-    // Aseguramos que el contenido esté firmemente anclado en la parte superior (0, 0)
-    window.scrollTo(0, 0);
-    lenis.scrollTo(0, { immediate: true });
-
-    welcomeScreen.classList.add('is-dismissed');
-
-    // Desbloqueamos el scroll solo cuando la cortina ha terminado de subir por completo
-    setTimeout(() => {
-      document.body.classList.remove('welcome-active');
-      isTransitioning = false;
-      lenis.start();
-      welcomeScreen.style.display = 'none';
-      window.scrollTo(0, 0);
-    }, 850);
-  }
-
-  // Disparadores para levantar la cortina:
-  if (scrollBtn) {
-    scrollBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dismissWelcome();
+const langButtons = document.querySelectorAll('.lang-switch button');
+langButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const dict = I18N[btn.dataset.lang];
+    if (!dict) return;
+    langButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = dict[el.dataset.i18n];
     });
-  }
-  welcomeScreen.addEventListener('click', dismissWelcome);
-
-  // Al mover la rueda del ratón o trackpad: cancelamos el scroll nativo para no desplazar el contenido
-  window.addEventListener('wheel', (e) => {
-    if (!isDismissed) {
-      e.preventDefault();
-      if (Math.abs(e.deltaY) > 5) {
-        dismissWelcome();
-      }
-    } else if (isTransitioning) {
-      // Bloqueamos cualquier inercia remanente mientras la cortina se desliza hacia arriba
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  // Gestos táctiles en móviles
-  let touchStartY = 0;
-  window.addEventListener('touchstart', (e) => {
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-
-  window.addEventListener('touchmove', (e) => {
-    if (!isDismissed) {
-      e.preventDefault();
-      const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
-      if (deltaY > 12) {
-        dismissWelcome();
-      }
-    } else if (isTransitioning) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  // Teclado
-  window.addEventListener('keydown', (e) => {
-    if (!isDismissed && ['ArrowDown', 'Space', 'PageDown', 'Enter'].includes(e.code)) {
-      e.preventDefault();
-      dismissWelcome();
-    }
-  });
-}
-
-initWelcomeScreen();
-
-const expSection = document.querySelector('.experience');
-const timelineItems = document.querySelectorAll('.timeline-item');
-const expImg = document.querySelector('#current-exp-img');
-
-// Asignamos las URLs empaquetadas por Vite a cada ítem del timeline
-const expImages = [expImg1, expImg2, expImg3];
-timelineItems.forEach((item, index) => {
-  if (expImages[index]) {
-    item.dataset.image = expImages[index];
-  }
-});
-
-if (expImg && expImages[0]) {
-  expImg.src = expImages[0];
-}
-
-let activeIndex = 0;
-
-function setActiveExperience(targetIndex) {
-  if (targetIndex < 0 || targetIndex >= timelineItems.length) return;
-  if (targetIndex === activeIndex) return;
-  activeIndex = targetIndex;
-
-  timelineItems.forEach((item, index) => {
-    if (index === targetIndex) {
-      item.classList.add('active');
-
-      // Cambiar la foto suavemente con fundido
-      const newImgSrc = item.dataset.image;
-      if (newImgSrc && expImg && expImg.src !== newImgSrc) {
-        expImg.style.opacity = '0.3';
-        setTimeout(() => {
-          expImg.src = newImgSrc;
-          expImg.style.opacity = '1';
-        }, 150);
-      }
-    } else {
-      item.classList.remove('active');
-    }
-  });
-}
-
-// En móvil y escritorio: abrir y cambiar de logro directamente al hacer tap o clic
-timelineItems.forEach((item, index) => {
-  item.addEventListener('click', () => {
-    setActiveExperience(index);
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      el.innerHTML = dict[el.dataset.i18nHtml];
+    });
+    document.documentElement.lang = btn.dataset.lang;
+    caseStudyApi.syncSiteLang(btn.dataset.lang);
   });
 });
-
-function updateExperienceScroll() {
-  if (!expSection || timelineItems.length === 0) return;
-
-  // En móvil no hay animación de scroll; la sección se navega por tap
-  if (window.innerWidth <= 768) return;
-
-  const rect = expSection.getBoundingClientRect();
-  const topStickyOffset = 85;
-  const totalTravel = rect.height - window.innerHeight;
-
-  if (totalTravel <= 0) return;
-
-  // Calculamos el progreso del scroll dentro de la sección (de 0.0 a 1.0)
-  const scrolled = topStickyOffset - rect.top;
-  const progress = Math.max(0, Math.min(1, scrolled / totalTravel));
-
-  const count = timelineItems.length;
-  // Mapeamos el progreso al índice del trabajo (0, 1, 2)
-  const targetIndex = Math.min(count - 1, Math.floor(progress * count));
-
-  setActiveExperience(targetIndex);
-}
-
-// Conectamos el evento de Lenis para sincronizar la animación frame por frame
-lenis.on('scroll', updateExperienceScroll);
-window.addEventListener('scroll', updateExperienceScroll, { passive: true });
-
-// Ejecutar una vez al cargar para activar el primer ítem
-updateExperienceScroll();
-
-/* ==========================================================================
-   CONEXIONES DE LA CONSTELACIÓN DE IDIOMAS
-   ========================================================================== */
-function initLanguagesConstellation() {
-  const container = document.querySelector('.languages-container');
-  const svg = document.querySelector('.constellation-svg');
-  const hub = document.querySelector('.languages-hub');
-  if (!container || !svg || !hub) return;
-
-  function updateLines() {
-    const cRect = container.getBoundingClientRect();
-    const hRect = hub.getBoundingClientRect();
-    if (cRect.width === 0 || cRect.height === 0) return;
-
-    svg.setAttribute('viewBox', `0 0 ${cRect.width} ${cRect.height}`);
-    svg.innerHTML = '';
-
-    const isMobile = window.innerWidth <= 768;
-    const titleEl = hub.querySelector('.languages-title');
-    const descEl = hub.querySelector('.languages-desc');
-    const tRect = titleEl ? titleEl.getBoundingClientRect() : hRect;
-    const dRect = descEl ? descEl.getBoundingClientRect() : hRect;
-
-    const flagNodes = container.querySelectorAll('.flag-node');
-    flagNodes.forEach(node => {
-      const flagKey = node.dataset.flag;
-      const circle = node.querySelector('.flag-circle');
-      if (!circle) return;
-
-      const fRect = circle.getBoundingClientRect();
-      const fx = fRect.left - cRect.left + fRect.width / 2;
-      const fy = fRect.top - cRect.top + fRect.height / 2;
-      const r = fRect.width / 2;
-
-      // Determinamos el punto objetivo en el texto (centrado armonioso)
-      let hx, hy;
-      if (flagKey === 'turkey') {
-        hx = tRect.left - cRect.left + (isMobile ? 18 : 40);
-        hy = tRect.top - cRect.top + tRect.height * 0.72;
-      } else if (flagKey === 'usa') {
-        hx = tRect.left - cRect.left + tRect.width * 0.45;
-        hy = tRect.top - cRect.top;
-      } else if (flagKey === 'italy') {
-        hx = tRect.left - cRect.left + tRect.width * (isMobile ? 0.9 : 0.85);
-        hy = tRect.top - cRect.top + (isMobile ? 8 : 12);
-      } else if (flagKey === 'france') {
-        hx = dRect.left - cRect.left + (isMobile ? 18 : 28);
-        hy = dRect.bottom - cRect.top;
-      } else if (flagKey === 'spain') {
-        hx = dRect.right - cRect.left - (isMobile ? 18 : 28);
-        hy = dRect.bottom - cRect.top;
-      } else {
-        hx = hRect.left - cRect.left + hRect.width / 2;
-        hy = hRect.top - cRect.top + hRect.height / 2;
-      }
-
-      // Ángulo desde la bandera hacia el texto
-      const angle = Math.atan2(hy - fy, hx - fx);
-
-      // Punto inicial: borde exterior del círculo de la bandera
-      const dotX = fx + r * Math.cos(angle);
-      const dotY = fy + r * Math.sin(angle);
-
-      // Margen de separación para que la línea no quede pegada al texto
-      const textGap = isMobile ? 14 : 22;
-      const endX = hx - Math.cos(angle) * textGap;
-      const endY = hy - Math.sin(angle) * textGap;
-
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.classList.add('constellation-connection');
-      g.dataset.for = flagKey;
-
-      // Línea punteada
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', dotX);
-      line.setAttribute('y1', dotY);
-      line.setAttribute('x2', endX);
-      line.setAttribute('y2', endY);
-      line.setAttribute('stroke', '#C52929');
-      line.setAttribute('stroke-width', isMobile ? '1.4' : '1.8');
-      line.setAttribute('stroke-dasharray', isMobile ? '3 4' : '4 5');
-      line.setAttribute('stroke-linecap', 'round');
-
-      // Punto rojo sólido en el borde de la bandera
-      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      dot.setAttribute('cx', dotX);
-      dot.setAttribute('cy', dotY);
-      dot.setAttribute('r', isMobile ? '2.8' : '3.8');
-      dot.setAttribute('fill', '#C52929');
-
-      g.appendChild(line);
-      g.appendChild(dot);
-      svg.appendChild(g);
-
-      // Microinteracción al pasar el mouse por la bandera
-      node.onmouseenter = () => g.classList.add('highlight');
-      node.onmouseleave = () => g.classList.remove('highlight');
-    });
-  }
-
-  window.updateLanguagesConstellation = updateLines;
-  updateLines();
-  window.addEventListener('resize', updateLines);
-  window.addEventListener('load', updateLines);
-  if (document.fonts) {
-    document.fonts.ready.then(updateLines);
-  }
-}
-
-initLanguagesConstellation();
-
-/* ==========================================================================
-   ANIMACIÓN TYPEWRITER EN TÍTULOS ("WORK", "EXPERIENCE", "LANGUAGES")
-   ========================================================================== */
-function createTitleTypewriter({ selector, sectionSelector, words, initialDelay = 1200 }) {
-  const el = document.querySelector(selector);
-  const section = document.querySelector(sectionSelector);
-  if (!el || !words.length) return;
-
-  let wordIndex = 0;
-  let charIndex = words[0].length;
-  let isDeleting = true;
-  let timeoutId = null;
-  let isVisible = false;
-
-  function typeLoop() {
-    if (!isVisible) return;
-    const currentWord = words[wordIndex];
-
-    if (isDeleting) {
-      charIndex--;
-      el.textContent = currentWord.substring(0, charIndex);
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
-        timeoutId = setTimeout(typeLoop, 350); // Pausa corta antes de la siguiente palabra
-        return;
-      }
-      timeoutId = setTimeout(typeLoop, 75); // Velocidad de borrado
-    } else {
-      charIndex++;
-      el.textContent = currentWord.substring(0, charIndex);
-
-      if (charIndex === currentWord.length) {
-        isDeleting = true;
-        timeoutId = setTimeout(typeLoop, 1600); // Pausa con la palabra completa
-        return;
-      }
-      timeoutId = setTimeout(typeLoop, 210); // Velocidad de escritura coordinada
-    }
-  }
-
-  // Activar cuando la sección correspondiente entra al campo visual
-  if (section && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          if (!isVisible) {
-            isVisible = true;
-            timeoutId = setTimeout(typeLoop, initialDelay);
-          }
-        } else {
-          isVisible = false;
-          if (timeoutId) clearTimeout(timeoutId);
-        }
-      });
-    }, { threshold: 0.15 });
-    observer.observe(section);
-  } else {
-    isVisible = true;
-    timeoutId = setTimeout(typeLoop, initialDelay);
-  }
-}
-
-function initAllTitleTypewriters() {
-  // Proyectos: Check out my [work]
-  createTitleTypewriter({
-    selector: '.project-typewriter',
-    sectionSelector: '#projects',
-    words: ['work', 'trabajo', 'lavoro', 'travail'],
-    initialDelay: 1200,
-  });
-
-  // Experiencia: My humble [experience]
-  createTitleTypewriter({
-    selector: '.exp-typewriter',
-    sectionSelector: '#experience',
-    words: ['experience', 'experiencia', 'esperienza', 'expérience'],
-    initialDelay: 1200,
-  });
-
-  // Idiomas: bored? learn [languages]
-  createTitleTypewriter({
-    selector: '.lang-typewriter',
-    sectionSelector: '#languages',
-    words: ['languages', 'idiomas', 'lingue', 'langues'],
-    initialDelay: 1200,
-  });
-}
-
-initAllTitleTypewriters();
-
-/* ==========================================================================
-   ANIMACIONES DE ENTRADA AL HACER SCROLL (SCROLL REVEAL OBSERVER)
-   ========================================================================== */
-function initScrollReveal() {
-  const revealElements = document.querySelectorAll('.reveal');
-  if (!revealElements.length) return;
-
-  if (!('IntersectionObserver' in window)) {
-    revealElements.forEach(el => el.classList.add('is-revealed'));
-    return;
-  }
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target); // Solo se activa la primera vez que se hace scroll
-
-        if (entry.target.id === 'languages' && window.updateLanguagesConstellation) {
-          setTimeout(window.updateLanguagesConstellation, 100);
-          setTimeout(window.updateLanguagesConstellation, 850);
-        }
-      }
-    });
-  }, {
-    rootMargin: '0px 0px -50px 0px',
-    threshold: 0.1
-  });
-
-  revealElements.forEach(el => observer.observe(el));
-}
-
-initScrollReveal();
