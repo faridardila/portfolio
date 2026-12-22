@@ -46,12 +46,13 @@ for (const g of G) g.houses.reduce((at, h, i) => (h.at = at) + 1 + (g.next?.[i] 
 const EDGE = .5, POST = .2 // at the start, and before a street
 // Between one street and the next: how wide, and what stands there, measured from the last house.
 const GAPS = [
-  { w: 2.15, shop: ['tienda', WALL], palm: 1.3 },
-  { w: 2.1, palm: .27, shop: ['panaderia', .5], guayacan: 1.66 },
-  { w: 2.1, shop: ['bicicletas', WALL], palm: 1.31, guayacan: 1.62 },
+  { w: 2.3, palm: .27, shop: ['tienda', .54] },
+  { w: 2.1, palm: .27, shop: ['panaderia', .54], guayacan: 1.6 },
+  { w: 2.1, guayacan: .27, shop: ['bicicletas', .54], palm: 1.6 },
   { w: 1.9, palm: .15, guayacan: .42 },
   { palm: .26, guayacan: .53 },
 ]
+const SHOP = .78, FADED = .5 // nobody can go into the shops, so they are smaller and paler than the houses
 const PACE = .75 // how much scrolling a step along the street takes
 
 /* ---------- outlines that can turn into one another: always N points, clockwise from the top left ---------- */
@@ -110,7 +111,7 @@ const guayacan = () => rect(EARTH, -8, -140, 16, 140) + poly(EARTH, [[-4, -120],
 const TREES = [...GAPS.flatMap((q, i) => ['palm', 'guayacan'].filter((k) => q[k]).map((k) => ({ k, x: () => G[i].x1 + q[k] * w }))),
   ...G.flatMap((g) => g.houses.filter((h, i) => g.next?.[i] > 0).map((h, i) => ({ k: g.id === 'experiencia' ? 'palm' : 'guayacan', x: () => h.x + w * (1 + g.next.find((n) => n > 0) / 2) })))]
 // Posts of the power line along the avenue, where a gap lets them show.
-const PYLONS = [() => -w * .3, () => G[0].houses[2].x - w * .07, () => G[0].x1 + w * 1.03, () => G[1].x1 + w * .1, () => G[2].houses[1].x - w * .07, () => G[2].x1 + w * 1.03, () => G[3].houses[2].x - w * .07, () => G[3].x1 + w * 1.1, () => G[4].x1 + w * .8, () => streetW + w * 2]
+const PYLONS = [() => -w * .3, () => G[0].houses[2].x - w * .07, () => G[0].x1 + w * 1.48, () => G[1].x1 + w * .1, () => G[2].houses[1].x - w * .07, () => G[2].x1 + w * 1.4, () => G[3].houses[2].x - w * .07, () => G[3].x1 + w * 1.1, () => G[4].x1 + w * .8, () => streetW + w * 2]
 const shops = GAPS.flatMap((q, i) => (q.shop ? [{ key: q.shop[0], x: () => G[i].x1 + q.shop[1] * w }] : []))
 // A street lamp that also carries a green road sign: capitals, a white line inside the edge, an arrow to the houses.
 const signs = G.map((g, i) => `<g class="poste">${i === 1 ? '' : `<rect class="palo" fill="${INK}"/>`}<g class="farol papel"><circle r="7" fill="${INK}"/><path fill="none" stroke="${INK}" stroke-width="4" d="M0 22H-30V32"/><path fill="${INK}" d="M-40 32h20l5 12h-30z"/><path fill="${YELLOW}" d="M-43 44h26l-5 24h-16z"/><path fill="${INK}" d="M-39 68h18v5h-18z"/></g>
@@ -131,7 +132,7 @@ const sheet = (inner, id = '') => `<svg class="capa"${id}>${inner}</svg>`
 svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${pale(MONSERRATE, .45)}</g><g id="fondo-ciudad">${SKYLINE.map((b) => `<g class="edificio">${pale(b.art(), .6)}</g>`).join('')}</g>`) + sheet(`${piece(2)}<rect id="avenida" fill="#6d665c"/>`)
   + `<div class="capa" id="avenida-viva" aria-hidden="true"></div>` + sheet(`<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>
   <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}<g id="luz"><path fill="none" stroke="${INK}" stroke-width="1.1" opacity=".4"/>${PYLONS.map(() => `<g class="torre-luz">${pylon()}</g>`).join('')}<g class="zapatos">${SNEAKERS()}</g></g>${TREES.map((t) => `<g class="arbol">${t.k === 'palm' ? palm() : guayacan()}</g>`).join('')}</g>
-  <g id="tiendas">${shops.map((q) => `<g class="tienda">${SHOPS[q.key]()}</g>`).join('')}</g>
+  <g id="tiendas">${shops.map((q) => `<g class="tienda">${pale(SHOPS[q.key](), FADED)}</g>`).join('')}</g>
   <g id="paredes">${[3, 4, 5, 6].map(piece).join('')}</g>
   <g id="retrato" clip-path="url(#corte)"><image href="ciudad/portrait.webp"/></g>
   <g id="casas">${all.map((h) => { const inner = `<g class="fachada">${h.art()}</g>`; return `<g class="casa" data-key="${h.key}">${h.href ? `<a href="${h.href}" aria-label="${h.name}">${inner}</a>` : inner}</g>` }).join('')}</g>
@@ -187,7 +188,7 @@ function measure() {
   plan.tall = 606 * s + 56; plan.lamp = wide ? .95 : .8; plan.sign = wide ? .68 : .6
   const r = Math.min(W, H) * .062
   const peak = ground - 600 * s
-  plan.bench = G[0].x1 + w * 1.6
+  plan.bench = G[0].x1 + w * 1.76
   const targets = {
     sun: arc(W * (wide ? .86 : .5), Math.max(wide ? 110 + r : under + 8 + r, peak * (wide ? .42 : .62)), r, r, 0, 350),
     farHill: hill(-30, W + 40 + pan * .03, ground, [.02, .1, -.02, .17, .06, .2, .08].map((k) => peak + H * (.1 - k * (wide ? 1.05 : .6)))),
@@ -292,7 +293,7 @@ function render() {
   tiendas.forEach((el, i) => {
     const x = shops[i].x()
     el.style.visibility = p > .74 && inReach(x) ? 'visible' : 'hidden'
-    el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${s} ${(s * rise(i + 2)).toFixed(4)}) translate(0 -600)`)
+    el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${s * SHOP} ${(s * SHOP * rise(i + 2)).toFixed(4)}) translate(0 -600)`)
   })
   edificios.forEach((el, i) => {
     el.style.display = plan.city[i] === null ? 'none' : ''
@@ -351,7 +352,7 @@ function stroll() {
 
 /* ---------- what moves behind the houses: the red buses on the avenue, and the flags ---------- */
 const live = svg.querySelector('#avenida-viva')
-const FLAGS = [{ x: () => G[0].x1 + w * .8, top: 700 }, { x: () => G[3].houses[1].x + w * .78, top: 690 }] // over the corner shop, and over the wins
+const FLAGS = [{ x: () => G[0].x1 + w * 1.12, top: 640 }, { x: () => G[3].houses[1].x + w * .78, top: 690 }] // over the corner shop, and over the wins
 const picture = (cls, { w: a, h: b }, art, x, top) => `<svg class="${cls}" viewBox="0 0 ${a} ${b}" width="${a * s}" height="${b * s}" style="left:${x}px;top:${top}px">${art}</svg>`
 let ride = ''
 function avenue() {
