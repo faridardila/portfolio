@@ -1,5 +1,5 @@
-// The room of a project: the window of a house grows until it fills the screen, its bars open, and the project is behind them.
-import { BLUE, DARKRED, DEEP, HOUSES, INK, RED, WHITE, YELLOW, hang } from '../rejas/houses.js'
+// The room behind a window: it grows until it fills the screen, its bars open, and a project or a job is behind them.
+import { BLUE, DARKRED, DEEP, INK, RED, WHITE, YELLOW, hang } from '../rejas/houses.js'
 import { govNew, govOld } from '../gov.js'
 import { TEXTS } from './texts.js'
 
@@ -9,6 +9,8 @@ const LOOK = { // wall, base of the wall, window frame, text
   senselife: { wall: WHITE, base: BLUE, frame: BLUE, ink: INK, link: 'https://github.com/10scar/sistemas-de-informacion-senselife', built: 'FastAPI, WebSockets, PostgreSQL' },
   aquanova: { wall: WHITE, base: DEEP, frame: DEEP, ink: INK, open: DEEP, link: 'https://github.com/cristoferOrdonez/Aquanova-FrontEnd', built: 'React, Node.js, GIS' },
   posya: { wall: YELLOW, base: RED, frame: WHITE, ink: INK, link: 'https://github.com/YonyChaparro/JavaLi', built: 'React, Electron, SQLite' },
+  uifce: { wall: WHITE, base: DEEP, frame: DEEP, ink: INK, open: DEEP },
+  cewas: { wall: RED, base: DARKRED, frame: WHITE, ink: WHITE },
 }
 const room = document.createElement('dialog')
 room.id = 'cuarto'
@@ -21,22 +23,24 @@ room.innerHTML = `<div class="casa"><div class="pared"><div class="alero"></div>
 document.body.append(room)
 const $ = (s) => room.querySelector(s)
 const win = $('.window'), wait = (ms) => new Promise((done) => setTimeout(done, still.matches ? 0 : ms))
-let now = 0, from = null, moves = [], turn = 0
+let row = [], now = 0, from = null, moves = [], turn = 0
 
 function fill(i) {
   now = i
-  const h = HOUSES[i], look = LOOK[h.scene], t = TEXTS[document.documentElement.lang].room, next = HOUSES[(i + 1) % HOUSES.length]
+  const h = row[i], look = LOOK[h.scene], t = TEXTS[document.documentElement.lang].room, next = row[(i + 1) % row.length], job = t.jobs[h.scene]
   for (const [k, v] of Object.entries({ wall: look.wall, base: look.base, frame: look.frame, ink: look.ink, white: look.wall, bars: h.bars, open: look.open ?? h.bars, glass: h.glass })) room.style.setProperty(`--${k}`, v)
   room.setAttribute('aria-label', h.name)
-  hang(win, h.design, 0)
+  hang(win, h.design, h.version ?? 0)
   $('.cerrar').textContent = t.close
   const first = h.scene === 'ventanilla'
   $('.cambio').innerHTML = first ? `<button type="button" data-old="1" aria-pressed="false">${t.before}</button><button type="button" aria-pressed="true">${t.after}</button>` : ''
   if (first) portal(false)
-  else $('.scene').innerHTML = `<img src="${h.scene}.webp" alt="${h.name}" class="${h.scene}">`
-  $('.ficha').innerHTML = `<h2 lang="es" translate="no">${h.name}</h2><p>${t.about[h.scene]}</p>
+  else $('.scene').innerHTML = `<img src="${h.picture ?? `${h.scene}.webp`}" alt="${job?.scene ?? h.name}" class="${h.scene}">`
+  const onwards = `<button class="siguiente" type="button">${t.next}: <span lang="es" translate="no">${next.name}</span></button>`
+  $('.ficha').innerHTML = `<h2 lang="es" translate="no">${h.name}</h2>` + (job ? `<p class="cargo">${job.role}</p><p class="nota">${job.when}<br>${job.where}</p>
+    <ul>${job.did.map((d) => `<li>${d}</li>`).join('')}</ul><div class="acciones">${onwards}</div>` : `<p>${t.about[h.scene]}</p>
     ${first ? `<dl>${t.facts.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="nota">${t.note}</p>` : `<p class="nota">${t.built} ${look.built}</p>`}
-    <div class="acciones"><a class="boton" href="${look.link}" target="_blank" rel="noopener">${first ? t.read : t.code}</a><button class="siguiente" type="button">${t.next}: <span lang="es" translate="no">${next.name}</span></button></div>`
+    <div class="acciones"><a class="boton" href="${look.link}" target="_blank" rel="noopener">${first ? t.read : t.code}</a>${onwards}</div>`)
 }
 function portal(old) {
   const t = TEXTS[document.documentElement.lang].room
@@ -60,8 +64,9 @@ function travel(back) {
 }
 const settle = () => { for (const move of moves) move.cancel(); moves = [] }
 
-export async function enter(i, origin) {
+export async function enter(houses, i, origin) {
   if (room.open) return
+  row = houses
   const mine = ++turn
   from = origin
   fill(i)
@@ -94,7 +99,7 @@ async function leave() {
 }
 // Close the bars, change the house, open them again.
 async function walkOn(origins) {
-  const mine = ++turn, i = (now + 1) % HOUSES.length
+  const mine = ++turn, i = (now + 1) % row.length
   room.classList.remove('lista')
   win.classList.remove('open')
   await wait(620)

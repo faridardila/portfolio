@@ -76,7 +76,7 @@ export function hang(win, design, version, grow) {
 export const houseHTML = (h, i) => `<section class="house" id="casa-${h.scene}" style="--top:${h.y / 6}%;--bars:${h.bars};--glass:${h.glass}">
   <svg viewBox="0 0 340 600" aria-hidden="true">${h.art()}</svg>
   <button class="window" data-i="${i}" aria-expanded="false" aria-label="${h.name}">
-    <img class="scene" src="${SCENES}${h.scene}.svg" alt="" draggable="false"><span class="glass"></span><span class="leaf l"></span><span class="leaf r"></span>
+    <img class="scene" src="${h.picture ?? `${SCENES}${h.scene}.svg`}" alt="" draggable="false"><span class="glass"></span><span class="leaf l"></span><span class="leaf r"></span>
   </button><span class="plate" lang="es" translate="no">${h.name}</span></section>`
 export const toggle = (win, open = !win.classList.contains('open')) => { win.classList.toggle('open', open); win.setAttribute('aria-expanded', open) }
 
