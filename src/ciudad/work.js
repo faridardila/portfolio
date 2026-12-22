@@ -1,12 +1,12 @@
 // The workshop: design thinking told with one real case, Aquanova. A rack of six tools, one for each step.
-import { BLUE, CLAY, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, poly, rect, roof, surround, wall } from './rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, poly, rect } from './rejas/houses.js'
+import { teusaquillo } from './edificios.js'
 
 const dot = (c, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
 const line = (c, w, d) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`
 export const WORK = {
   name: 'How I work', scene: 'taller', design: 'panels', version: 2, bars: WHITE, glass: INK, y: 288, picture: 'ciudad/work-walk.webp',
-  art: () => wall(BLUE, 176, NAVY)
-    + surround(WHITE, 288) + roof(84, 180, WHITE),
+  art: () => teusaquillo() + rect('#efdfb0', 21, 274, 298, 238) + rect('#efdfb0', 13, 508, 314, 12),
 }
 
 // The canvas of the hackathon: a column for each question, filled with paper notes.

@@ -1,10 +1,12 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from './rejas/bars.js'
-import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, poly, rect, rnd, roof, shut, wall } from './rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, INK, MIST, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, poly, rect, rnd, shut } from './rejas/houses.js'
+import { brickBase } from './edificios.js'
 import { closed, opened } from './back.js'
 import { BUS, FLAG, SHOPS, SKYLINE, BACK, BENCH, SNEAKERS, WIRES, decorate, nameplate, pale, pylon } from './barrio.js'
 import { CONTACT } from './contact.js'
 import { JOBS } from './jobs.js'
+import { HOUSES } from './projects.js'
 import { TEXTS } from './texts.js'
 import { WINS } from './wins.js'
 import { WORK } from './work.js'
@@ -18,19 +20,17 @@ const built = (h) => h.art() + (h.shut ? `<g transform="translate(100 ${h.y})">$
 // A house with something behind its window: a click brings the camera closer.
 const visit = (h) => ({ key: h.scene, name: h.name, art: () => built(h), href: `#casa-${h.scene}` })
 // Each letter is a window that turns the page into its language.
-const greeting = (x, y, t, color, bg, lang) => `<a href="#" data-lang="${lang}" aria-label="${TEXTS[lang].lang}">` + rect(EARTH, x - 7, y - 7, 98, 114) + rect(bg, x, y, 84, 100) + `<text x="${x + 42}" y="${y + 72}" text-anchor="middle" font-family="Rethink" font-weight="800" font-size="62" fill="${color}">${t === 'Ğ' ? 'G' : t}</text>` + (t === 'Ğ' ? `<path fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x + 31} ${y + 11}q11 15 22 0"/>` : '') + '</a>'
+const greeting = (x, y, t, color, bg, lang) => `<a href="#" data-lang="${lang}" aria-label="${TEXTS[lang].lang}">` + rect(WHITE, x - 7, y - 7, 98, 114) + rect(bg, x, y, 84, 100) + `<text x="${x + 42}" y="${y + 72}" text-anchor="middle" font-family="Rethink" font-weight="800" font-size="62" fill="${color}">${t === 'Ğ' ? 'G' : t}</text>` + (t === 'Ğ' ? `<path fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x + 31} ${y + 11}q11 15 22 0"/>` : '') + '</a>'
 
 const ART = {
-  idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, EARTH)
-    + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88)
+  idiomas: () => brickBase() + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, WHITE)
+    + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, DEEP, WHITE)
     + rect(WHITE, 24, 474, 188, 100) + `<rect x="30" y="480" width="176" height="88" rx="3" fill="none" stroke="${INK}" stroke-width="2.5"/><text class="cambia" text-anchor="middle" font-family="Overpass" font-weight="700" font-size="34" fill="${INK}"><tspan x="118" y="518"></tspan><tspan x="118" y="555"></tspan></text>`, // the sign explains the windows
 }
-// Landmarks behind the roofs, drawn upwards from the street: a cathedral with two towers, and a clock tower.
-const windowArch = (x, y, w, h) => `<path fill="${INK}" d="M${x - w / 2} ${y}v${-h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${h - w / 2}z"/>`
-const cap = (x, y, w) => `<path fill="${CLAY}" d="M${x - w / 2} ${y}C${x - w / 2} ${y - w * .7} ${x - 8} ${y - w * .7} ${x} ${y - w * 1.05}C${x + 8} ${y - w * .7} ${x + w / 2} ${y - w * .7} ${x + w / 2} ${y}z"/>` + rect(INK, x - 1.5, y - w * 1.05 - 26, 3, 30, .2) + rect(INK, x - 8, y - w * 1.05 - 18, 16, 3, .2)
+// Behind the painted houses rises the striped spire of the church of El Carmen.
 const LANDMARKS = [
-  { group: 1, art: () => rect(WHITE, -46, -760, 92, 760) + rect(EARTH, -54, -640, 108, 12) + rect(EARTH, -54, -768, 108, 12) + `<circle cy="-698" r="31" fill="${EARTH}"/><circle cy="-698" r="25" fill="${WHITE}"/><path stroke="${INK}" stroke-width="4" fill="none" d="M0 -716V-698L12 -690"/>` + cap(0, -768, 84) },
-  { group: 2, art: () => rect(STONE, -150, -640, 300, 640) + poly(STONE, [[-84, -636], [0, -716], [84, -636]]) + `<circle cy="-656" r="17" fill="${INK}"/>` + [-112, 112].map((x) => rect(WHITE, x - 42, -770, 84, 770) + rect(EARTH, x - 49, -662, 98, 10) + rect(EARTH, x - 49, -778, 98, 11) + windowArch(x - 16, -676, 20, 58) + windowArch(x + 16, -676, 20, 58) + cap(x, -778, 78)).join('') + rect(INK, -1.5, -752, 3, 40, .2) + rect(INK, -10, -742, 20, 3, .2) },
+  { group: 0, house: 1, art: () => rect(WHITE, -40, -700, 80, 700) + [0, 1, 2, 3, 4, 5].map((i) => rect(RED, -40, -690 + i * 22, 80, 10, .4)).join('') + rect(WHITE, -48, -708, 96, 14) + `<circle cy="-662" r="20" fill="${WHITE}"/><path stroke="${INK}" stroke-width="3" fill="none" d="M0 -674V-662L8 -657"/>`
+    + poly(WHITE, [[-36, -706], [0, -860], [36, -706]]) + [-17, 9].map((x) => poly(RED, [[x, -708], [x * .2, -840], [x + 9, -708]], .3)).join('') + rect(INK, -1.5, -888, 3, 32, .2) + rect(INK, -8, -879, 16, 3, .2) },
 ]
 for (const h of [...HOUSES, WORK, ...JOBS, ...WINS, CONTACT]) h.art = decorate(h, h.art)
 // Some houses share a wall, others leave room for a tree and a look at the avenue behind. In house widths, like all distances here.
@@ -86,7 +86,7 @@ const PIECES = [
   { to: 'farHill', shape: 'half', color: TEAL, end: MIST, wide: [59, 0, 12.5, 18.5], tall: [10.5, 50, 16, 22], at: 0 },
   { to: 'nearHill', shape: 'leg', color: TEAL, wide: [58.5, 16.5, 14.5, 17.5], tall: [10, 69.5, 18, 20.5], at: .06 },
   { to: 'aquanova', shape: 'half', color: RED, end: WHITE, wide: [85.5, 0, 21, 34], tall: [54, 50, 26, 40], at: .2, world: true },
-  { to: 'taller', shape: 'rect', color: TEAL, end: BLUE, wide: [52.5, 0, 8, 34], tall: [2, 50, 10, 40], at: .28, world: true },
+  { to: 'taller', shape: 'rect', color: TEAL, end: CLAY, wide: [52.5, 0, 8, 34], tall: [2, 50, 10, 40], at: .28, world: true },
   { to: 'ventanilla', shape: 'arch', color: RED, wide: [22, 3, 28, 31], tall: [36, 0, 44, 44], at: .12, world: true },
   { to: 'posya', shape: 'rect', color: INK, end: YELLOW, wide: [0, 0, 8, 34], tall: [2, 0, 11, 44], at: .24, world: true },
   { to: 'post', shape: 'rect', color: INK, wide: [75, 11, 8, 23], tall: [36, 63, 10, 27], at: .34, world: true },
@@ -94,7 +94,7 @@ const PIECES = [
   { to: 'road', shape: 'rect', color: INK, end: '#4b4640', wide: [6.5, 0, 13.5, 8.6], tall: [11, 0, 18, 11], at: .08 },
 ]
 const BODY = { // the plain wall of each house, before its details appear
-  ventanilla: box(6, 186, 328, 414), aquanova: box(6, 176, 328, 424), posya: box(6, 84, 328, 516), taller: box(6, 176, 328, 424),
+  ventanilla: box(6, 44, 328, 556), aquanova: box(6, 40, 328, 560), posya: box(6, 24, 328, 576), taller: box(6, 140, 328, 460),
 }
 
 /* ---------- build the drawing once ---------- */
@@ -137,8 +137,8 @@ svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${pale(MONSE
   <g id="casas">${all.map((h) => { const inner = `<g class="fachada">${h.art()}</g>`; return `<g class="casa" data-key="${h.key}">${h.href ? `<a href="${h.href}" aria-label="${h.name}">${inner}</a>` : inner}</g>` }).join('')}</g>
   ${piece(9)}<g id="anden"><rect fill="${STONE}"/><rect fill="url(#adoquin)"/></g>${piece(8)}<g id="silla">${BENCH()}</g>${piece(7)}
   <g id="cuerda"><path fill="none" stroke="${INK}" stroke-width="2.5"/>${['ciudad/photo-1.jpg', 'ciudad/photo-2.jpg'].map((f) => `<g class="foto papel"><rect x="-31" width="62" height="70" fill="#fff"/><image href="${f}" x="-26" y="5" width="52" height="50" preserveAspectRatio="xMidYMid slice"/><rect x="-3" y="-7" width="6" height="14" fill="${RED}"/></g>`).join('')}</g>
-  <g id="postes">${signs}</g>`)
-const sheets = [...svg.children].map((el, i) => [el, [0, .03, .06, 1, 1][i]]) // how fast each one passes by
+  <g id="postes">${signs}</g>`) + `<div class="capa" id="asoma" aria-hidden="true"></div>`
+const sheets = [...svg.children].map((el, i) => [el, [0, .03, .06, 1, 1, 1][i]]) // how fast each one passes by
 const polys = PIECES.map((_, i) => svg.querySelector(`[data-piece="${i}"]`))
 polys[PIECES.findIndex((q) => q.to === 'sun')].classList.add('sol')
 const casas = [...svg.querySelectorAll('.casa')], arboles = [...svg.querySelectorAll('.arbol')], postes = [...svg.querySelectorAll('.poste')], hitos = [...svg.querySelectorAll('.hito')], fotos = [...svg.querySelectorAll('.foto')], tiendas = [...svg.querySelectorAll('.tienda')], edificios = [...svg.querySelectorAll('.edificio')]
@@ -155,6 +155,7 @@ const hill = (x0, x1, base, tops) => { // smooth ridge through a few tops
 }
 function measure() {
   settled = false
+  shutAll()
   W = innerWidth; H = $('#medida').clientHeight // the height with the browser's bars in view, so nothing jumps when they hide
   const wide = W > 820, key = wide ? 'wide' : 'tall', [nw, nh, head] = STAGE[key]
   const intro = H - $('#intro').offsetTop + (wide ? Math.min(84, H * .085) : Math.min(56, H * .06))
@@ -298,7 +299,7 @@ function render() {
     if (plan.city[i] !== null) el.setAttribute('transform', `translate(${plan.city[i].toFixed(1)} ${ground + (SKYLINE[i].near === undefined ? 0 : plan.tower[1])}) scale(${s} ${(s * rise(i % 5)).toFixed(4)})`)
   })
   hitos.forEach((el, i) => {
-    const x = G[LANDMARKS[i].group].x1 - w * .5
+    const x = G[LANDMARKS[i].group].houses[LANDMARKS[i].house].x + w * .5
     el.style.display = inReach(x) ? '' : 'none'
     el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${s} ${(s * rise(i + 1)).toFixed(4)})`)
   })
@@ -364,6 +365,48 @@ function avenue() {
   if (!still.matches) for (const el of live.querySelectorAll('.bus')) el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${apart}px)` }], { duration: apart / (W > 820 ? 170 : 110) * 1000, iterations: Infinity })
 }
 
+/* ---------- windows that open a little, to say that you can come in ---------- */
+// A copy of the window lies on the drawing for a moment, so only that small piece moves.
+const asoma = svg.querySelector('#asoma')
+const slot = (h) => (h.shut ? [100, 140, 318] : [35, 270, 210]) // left, width and height of a window, or of the door
+function peek(g, i) {
+  const h = g.visits[i], [x, a, b] = slot(h), win = document.createElement('div')
+  win.className = `window${h.shut ? ' puerta' : ''}`
+  win.dataset.i = `asoma-${h.scene}`
+  win.style.cssText = `left:${g.houses[i].x + x * s}px;top:${ground + (h.y - 600) * s}px;width:${a * s}px;height:${b * s}px;--bars:${h.bars};--glass:${h.glass}`
+  win.innerHTML = `<img class="scene" src="${h.shut ? 'ciudad/portrait.webp' : h.picture ?? `ciudad/${h.scene}.svg`}" alt=""><span class="leaf l"></span><span class="leaf r"></span>`
+  shut(win, h)
+  asoma.append(win)
+  win.querySelector('img').decode().catch(() => {}).then(() => requestAnimationFrame(() => win.classList.add('asomada')))
+  return () => { win.classList.remove('asomada'); setTimeout(() => win.remove(), still.matches ? 0 : 520) }
+}
+let turn = 0, hovered = null, leave = null
+const shutAll = () => { clearTimeout(turn); hovered = leave = null; svg.querySelector('#asoma').replaceChildren() }
+// Once you stand still in a street, its windows open one after the other, twice. Then the street is quiet again.
+function invite(k = 0, wait = 700) {
+  clearTimeout(turn)
+  if (still.matches || !settled || close !== null) return
+  turn = setTimeout(() => {
+    const g = G.find((q) => q.id === current), walk = strolled()
+    if (!g || close !== null || $('#cuarto').open || document.hidden) return
+    const seen = g.visits.map((_, i) => i).filter((i) => { const [x, a] = slot(g.visits[i]), left = g.houses[i].x - walk + x * s; return left > 0 && left + a * s < W })
+    if (k >= seen.length * 2) return
+    if (hovered === null) setTimeout(peek(g, seen[k % seen.length]), 1150)
+    invite(k + 1, 1900)
+  }, wait)
+}
+// A mouse over a house opens its window too.
+svg.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse' || !settled || close !== null) return
+  const key = e.target.closest('.casa')?.dataset.key ?? null
+  if (key === hovered) return
+  leave?.()
+  leave = null; hovered = key
+  const g = G.find((q) => q.visits.some((h) => h.scene === key))
+  if (g) { asoma.replaceChildren(); leave = peek(g, g.visits.findIndex((h) => h.scene === key)) }
+})
+svg.addEventListener('pointerleave', () => { leave?.(); leave = hovered = null })
+
 /* ---------- menu, houses that open below, keyboard ---------- */
 // The title says which street this is. All five lie in one place, so the drawing always leaves room for the longest.
 $('#llegada').innerHTML = G.map((g, i) => `<div${i ? '' : ' class="aqui"'}><p class="titulo"></p><p></p></div>`).join('')
@@ -409,11 +452,9 @@ let close = null, moving = []
 // Where everything stands once the camera is close: k times bigger, moved by (dx, dy).
 function shot() {
   const wide = W > 820, n = group.visits.length, span = group.houses[n - 1].at + 1, soil = wide ? 54 : 48
-  // On a tall enough screen, the cathedral rises between the hint and the button.
-  const towers = wide && !svg.classList.contains('bajo') && group.id === 'experiencia', top = towers ? 84 : wide ? 128 : 192
-  const k = Math.min((wide ? W * .92 / span : W * .78) / w, (H - soil - top) / (towers ? 890 * s : plan.tall)), hw = w * k
+  const top = wide ? 128 : 192
+  const k = Math.min((wide ? W * .92 / span : W * .78) / w, (H - soil - top) / (group.id === 'experiencia' ? 730 * s : plan.tall)), hw = w * k
   const pad = wide ? (W - hw * span) / 2 + (n > 3 ? 0 : hw * .06) : (W - hw) / 2
-  svg.classList.toggle('torres', towers)
   near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil + near.clientHeight - H}px`)
   backdrop.style.width = `${Math.ceil(pad * 2 + hw * span)}px`
   const y = H - soil - k * ground
@@ -471,6 +512,7 @@ const opening = (i) => () => { // where the window, or the door, of a drawn hous
 // One click: the camera walks up to the house and goes straight in.
 async function approach(g, i) {
   if (close !== null) return
+  shutAll()
   direct = W <= 820
   if (direct) { group = g; drawn(i).querySelector('a').focus({ preventScroll: true }); return enter(g.visits, i, opening(i)) }
   settleIn(g)
@@ -575,7 +617,7 @@ $('#idioma').innerHTML = Object.entries(TEXTS).map(([k, t]) => `<option value="$
 $('#idioma').addEventListener('change', (e) => speak(e.target.value))
 
 let queued = false
-addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render() }) } }, { passive: true })
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); invite() }) } }, { passive: true })
 addEventListener('resize', () => { if (innerWidth !== W || $('#medida').clientHeight !== H) measure() }) // a phone's bars come and go: nothing to do then
 Promise.all(['700 19px Rethink', '700 36px Overpass'].map((f) => document.fonts.load(f))).then(measure)
 let saved

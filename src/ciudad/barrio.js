@@ -88,7 +88,7 @@ const BY_THE_WALL = {
   professionals: () => pot(36, .95, RED), contest: () => cat(48), hackathon: () => pot(304, .95, WHITE, RED), contacto: () => pot(66, 1.1, RED) + pot(276, 1.1, YELLOW, RED),
 }
 // The name hangs over the window or the door: how high. The houses of Experience bring their own.
-const NAMES = { ventanilla: 211, senselife: 262, aquanova: 220, posya: 262, taller: 222, professionals: 251, contest: 257, hackathon: 251, contacto: 212 }
+const NAMES = { ventanilla: 262, senselife: 262, aquanova: 262, posya: 262, taller: 222, professionals: 251, contest: 257, hackathon: 251, contacto: 212 }
 export const nameplate = (h, name = h.label ?? h.sign ?? h.name) => plaque(NAMES[h.scene], Math.min(306, name.length * 15 + 40), name)
 export const decorate = (h, art) => () => art() + (NAMES[h.scene] ? `<g class="nombre">${nameplate(h)}</g>` : '') + (h.scene === 'taller' ? `<g transform="translate(170 600)">${BENCH(true)}</g>` : '') + (BY_THE_WALL[h.scene]?.() ?? '')
 

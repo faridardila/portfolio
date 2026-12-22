@@ -46,18 +46,6 @@ export const upper = (color, frame, petal, heart) => [30, 134, 238].map((x) => d
 // A white road sign with black capitals names the house.
 export const plaque = (y, w, t) => `<rect x="${170 - w / 2}" y="${y - 4}" width="${w}" height="40" rx="5" fill="${WHITE}"/><rect x="${173.5 - w / 2}" y="${y - .5}" width="${w - 7}" height="33" rx="3" fill="none" stroke="${INK}" stroke-width="2"/><text transform="translate(170 ${y + 26}) scale(.84 1)" text-anchor="middle" font-family="Overpass" font-weight="700" font-size="29" letter-spacing="1" fill="${INK}">${t.toUpperCase()}</text>`
 
-/* Every house is limewash with one paint, or one paint with white trim, always under clay. */
-export const HOUSES = [
-  { name: 'Ventanilla Social', scene: 'ventanilla', design: 'butterfly', bars: WHITE, glass: '#2a0c0e', y: 268, top: 186, art: () =>
-    wall(RED, 186, DARKRED) + surround(WHITE, 268) + roof(96, 192) + fern(40, 604, .9, DEEP) + fern(298, 604, .7, TEAL) },
-  { name: 'Senselife', scene: 'senselife', design: 'lyre', bars: INK, glass: '#b9c6e6', y: 318, top: 84, art: () =>
-    wall(WHITE, 84, BLUE, 44) + upper(BLUE, STONE, RED) + surround(BLUE, 318) + roof(16, 88, BLUE) },
-  { name: 'Aquanova', scene: 'aquanova', design: 'garden', bars: WHITE, glass: '#0c2f2b', y: 286, top: 176, art: () =>
-    wall(WHITE, 176, DEEP) + surround(DEEP, 286) + roof(84, 180, DEEP) + [40, 300].map((x, i) => hanging(x, 180, i % 2 ? YELLOW : RED, i % 2 ? RED : YELLOW)).join('') },
-  { name: 'PosYa!', scene: 'posya', design: 'panels', bars: INK, glass: '#5a1215', y: 318, top: 84, art: () =>
-    wall(YELLOW, 84, RED, 44) + upper(RED, WHITE, WHITE, RED) + surround(WHITE, 318) + roof(16, 88, RED) },
-]
-
 export function hang(win, design, version, grow) {
   const { w, h } = BOX
   const items = [...DESIGNS[design](rnd, version), { piece: 'frame', points: [[0, 0], [w, 0], [w, h], [0, h], [0, 0], [w, 0]] }]

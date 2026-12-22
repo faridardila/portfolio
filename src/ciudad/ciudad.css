@@ -57,7 +57,7 @@ a { color: inherit; }
 .fondo { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; }
 #lienzo .sol { transition: opacity .3s; } .cerca #lienzo .sol { opacity: 0; } .cerca #lienzo [data-piece] { filter: none; }
 /* Towers that would stand behind the hint step aside. */
-.hito { transition: opacity .3s; } .bajo .hito { opacity: 0; } .cerca #lienzo:not(.torres) .hito, .cerca .hito:first-child { opacity: 0; }
+.hito { transition: opacity .3s; } .bajo .hito { opacity: 0; } .cerca .hito { opacity: 0; }
 .tapada #iglesia, .cerca .sin-iglesia #iglesia { visibility: hidden; }
 .cerca #llegada { visibility: hidden; }
 #cerca { position: fixed; z-index: 5; inset: 0 0 auto; height: 100lvh; }
@@ -85,3 +85,12 @@ a { color: inherit; }
   #idioma { font-size: 16px; min-height: 44px; }
   #intro { grid-template-columns: 1fr; }
 }
+
+/* A window of the street that opens a little: its leaves carry the glass, and the room behind is lit. */
+#asoma, #asoma * { pointer-events: none; }
+#asoma .window::after { content: none; } #asoma .leaf { background: var(--glass); transition-duration: .5s; } #asoma .leaf svg { filter: none; }
+#asoma .asomada .leaf.l { transform: rotateY(-48deg); } #asoma .asomada .leaf.r { transform: rotateY(48deg); }
+#asoma .puerta { background: none; clip-path: none; } #asoma .puerta .leaf { background: none; } #asoma .puerta .scene { background: var(--yellow); object-position: 50% 0; clip-path: polygon(0 100%, 0 18%, 14% 6%, 50% 0, 86% 6%, 100% 18%, 100% 100%); }
+@media (prefers-reduced-motion: reduce) { #asoma .leaf { transition: none; } }
+/* Up close, the towers would cut their own sign in two. */
+.cerca .poste:nth-child(3) .senal { opacity: 0; }
