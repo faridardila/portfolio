@@ -98,13 +98,13 @@ export const BENCH = (whole) => [-48, 0, 48].map((x) => rect(DEEP, x - 4, -60, 8
   + [-52, 6].map((x) => each(3, (r) => each(8, (i) => dot(TEAL, x + i * 6.6, -76 + r * 6, 1.6)))).join('')
   + [-50, 38].map((x) => rect('#37322c', x, -26, 14, 26, .4)).join('') + poly(WHITE, [[-68, -46], [68, -46], [80, -30], [-80, -30]], .5) + rect(STONE, -80, -31, 160, 8, .4)
 
-/* ---------- a TransMilenio in three sections, 860 x 200, heading right ---------- */
+/* ---------- a TransMilenio in three sections, 860 x 200, heading right. On the first one, the yellow front cuts the name short ---------- */
 const glass = (x, n) => each(n, (i) => rect(INK, x + i * 46, 48, 41, 54, .6) + shape('#ffffff22', `M${x + i * 46 + 8} 50h14l-14 48h-6z`))
 const tire = (x) => dot(INK, x, 172, 24) + dot(RED, x, 172, 13) + dot(INK, x, 172, 4)
-export const BUS = { w: 860, h: 200, art: () => rect(RED, 6, 24, 262, 146) + rect(RED, 304, 24, 246, 146) + rect(RED, 586, 24, 200, 146) + poly(YELLOW, [[6, 24], [62, 24], [62, 170], [6, 170]]) + poly(YELLOW, [[740, 24], [832, 24], [850, 60], [854, 170], [740, 170]])
+export const BUS = { w: 860, h: 200, art: () => rect(RED, 6, 24, 262, 146) + rect(RED, 304, 24, 246, 146) + rect(RED, 586, 24, 200, 146) + poly(YELLOW, [[6, 24], [62, 24], [62, 170], [6, 170]]) + word('TransMilenio', 684, 131, 27, WHITE) + poly(YELLOW, [[740, 24], [832, 24], [850, 60], [854, 170], [740, 170]])
   + [264, 546].map((x) => rect(STONE, x, 28, 44, 138, .5) + each(5, (i) => rect('#a9a599', x + 5 + i * 8, 30, 3, 134, .2))).join('')
   + [40, 330, 620].map((x) => rect(YELLOW, x, 15, 90, 10, .5)).join('') + glass(20, 5) + glass(314, 5) + glass(594, 3) + rect(INK, 740, 46, 46, 116, .5) + rect(YELLOW, 761.5, 46, 3, 116, .1) + poly(INK, [[796, 46], [836, 46], [846, 66], [849, 112], [796, 112]], .5)
-  + rect(YELLOW, 6, 138, 734, 6, .3) + [[166, 112], [428, 112], [664, 112]].map(([x]) => word('TransMilenio', x, 131, 27, WHITE)).join('') + rect(DARKRED, 62, 158, 678, 12, .4) + dot(WHITE, 843, 140, 7)
+  + rect(YELLOW, 6, 138, 734, 6, .3) + [166, 428].map((x) => word('TransMilenio', x, 131, 27, WHITE)).join('') + rect(DARKRED, 62, 158, 678, 12, .4) + dot(WHITE, 843, 140, 7)
   + [96, 226, 350, 508, 636, 800].map(tire).join('') }
 
 /* ---------- the flag: yellow for half of it, then blue, then red ---------- */
