@@ -353,11 +353,11 @@ function stroll() {
 const live = svg.querySelector('#avenida-viva'), flags = svg.querySelector('#banderas')
 const FLAGS = [{ x: () => G[0].x1 + w * 1.22, top: 740 }, { x: () => G[3].houses[1].x + w * .78, top: 690 }] // over the corner shop, and over the wins
 const picture = (cls, { w: a, h: b }, art, x, top) => `<svg class="${cls}" viewBox="0 0 ${a} ${b}" width="${a * s}" height="${b * s}" style="left:${x}px;top:${top}px">${art}</svg>`
-let ride = ''
+let laidOut = ''
 function avenue() {
   const size = [W, H, streetW].join()
-  if (size === ride) return // another language changes nothing here, so the buses go on
-  ride = size
+  if (size === laidOut) return // another language changes nothing here, so the buses go on
+  laidOut = size
   // One bus goes by every so often, wherever you stand: they all move one distance on, and start again unnoticed.
   const apart = Math.max(W * 1.7, BUS.w * s + W * .9), n = still.matches ? 1 : Math.ceil((streetW + W) / apart) + 1
   live.innerHTML = Array.from({ length: n }, (_, i) => picture('bus', BUS, BUS.art(), still.matches ? G[1].x1 - BUS.w * s * .1 : (i - 1) * apart - W / 2, ground - (BUS.h + 8) * s)).join('')
@@ -419,25 +419,82 @@ $('#menu').addEventListener('click', (e) => {
   e.preventDefault()
   walkTo(g, e.detail === 0)
 })
-// The button plays the whole change from name to street, unhurried. Any move of the visitor takes over.
-$('.bajar').addEventListener('click', (e) => {
-  if (still.matches || e.detail === 0) return walkTo(G[0], e.detail === 0, 0)
-  const y0 = scrollY, y1 = seat(0), t0 = performance.now()
-  let on = true
-  const stop = () => { on = false }
-  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, stop, { once: true, passive: true })
-  requestAnimationFrame(function step(now) {
-    if (!on) return
-    const t = clamp((now - t0) / 2600)
+/* Between the name and the street nobody has to scroll by hand: one nudge plays the whole change, down or back up. */
+let riding = 0, rideFrame = 0, rested = 0, touching = null, lastY = 0, heading = 1
+const doorstep = () => morph + H * .2 // where the street begins
+function ride(way) {
+  if (riding === way) return
+  cancelAnimationFrame(rideFrame)
+  riding = way
+  const y0 = scrollY, y1 = way > 0 ? doorstep() : 0, long = Math.max(500, (way > 0 ? 2400 : 1700) * Math.abs(y1 - y0) / doorstep())
+  let t0
+  rideFrame = requestAnimationFrame(function step(now) {
+    t0 ??= now
+    const t = clamp((now - t0) / long)
     scrollTo({ top: y0 + (y1 - y0) * (1 - Math.cos(t * Math.PI)) / 2, behavior: 'instant' })
-    if (t < 1) requestAnimationFrame(step)
+    if (t < 1) rideFrame = requestAnimationFrame(step)
+    else { riding = 0; rested = performance.now() }
   })
+}
+const getOff = () => { cancelAnimationFrame(rideFrame); riding = 0 }
+// Which ride does this nudge ask for? None in the street itself, inside a house, or for whoever prefers less motion.
+const rideFor = (way) => {
+  if (still.matches || close !== null || document.querySelector('dialog[open]')) return 0
+  return way > 0 ? (scrollY < doorstep() - 2 ? 1 : 0) : scrollY > 0 && scrollY <= doorstep() + 2 ? -1 : 0
+}
+let wheeled = 0
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+  const way = Math.sign(e.deltaY), now = performance.now(), trailing = now - wheeled < 120 && now - rested < 700 // a trackpad keeps rolling for a while
+  wheeled = now
+  if (way < 0 && !riding && !still.matches && close === null && scrollY > doorstep() + 2 && scrollY + e.deltaY < doorstep()) { // walking back stops at the first house
+    e.preventDefault()
+    rested = now
+    return scrollTo({ top: doorstep(), behavior: 'smooth' })
+  }
+  const next = rideFor(way)
+  if (riding || next || trailing) e.preventDefault()
+  if (next && !trailing) ride(next)
+}, { passive: false })
+const drag = (e) => {
+  if (!touching || e.touches.length > 1) return
+  const dx = e.touches[0].clientX - touching[0], dy = e.touches[0].clientY - touching[1]
+  if (!riding && Math.abs(dx) > Math.abs(dy)) return
+  const next = rideFor(dy < 0 ? 1 : -1)
+  if ((riding || next) && e.cancelable) e.preventDefault()
+  if (next && Math.abs(dy) > 6 && e.cancelable) ride(next)
+}
+addEventListener('touchstart', (e) => { touching = e.target.closest?.('#menu') ? null : [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true })
+for (const type of ['touchend', 'touchcancel']) addEventListener(type, (e) => { if (!e.touches.length) { touching = null; settle() } }, { passive: true })
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('select, input, textarea') || e.key === ' ' && e.target.closest?.('a, button')) return
+  const way = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key], next = way && rideFor(way)
+  if (next || way && riding) e.preventDefault()
+  if (next) ride(next)
 })
-$('.logo').addEventListener('click', (e) => { e.preventDefault(); stepBack(true); go(0) })
+// Whoever ends up halfway by other means, such as a swipe that runs out or the scroll bar, is taken the rest of the way.
+let settling = 0
+function settle() {
+  clearTimeout(settling)
+  settling = setTimeout(() => { if (!riding && !touching && scrollY > 2 && rideFor(1)) ride(heading > 0 || scrollY > doorstep() * .75 ? 1 : -1) }, 160)
+}
+// Fingers are only watched up to the doorstep, so the street itself scrolls as smoothly as any page.
+let watched = false
+function watch() {
+  if (scrollY !== lastY) heading = scrollY > lastY ? 1 : -1
+  lastY = scrollY
+  const here = scrollY <= doorstep() + 2
+  if (here !== watched) { watched = here; here ? addEventListener('touchmove', drag, { passive: false }) : removeEventListener('touchmove', drag) }
+  if (here && !riding) settle()
+}
+addEventListener('scroll', watch, { passive: true })
+$('.bajar').addEventListener('click', (e) => (still.matches || e.detail === 0 ? walkTo(G[0], e.detail === 0, 0) : ride(1)))
+$('.logo').addEventListener('click', (e) => { e.preventDefault(); getOff(); stepBack(true); go(0) })
 // With a keyboard, walking to a street also moves the focus to its first house, as soon as the houses stand.
 let aim = null
 const start = (g) => (W > 820 ? (g.x0 + g.x1) / 2 : Math.min((g.x0 + g.x1) / 2, g.x0 + w * .62)) // a phone shows the green sign and the first house
 function walkTo(g, keyboard, x = start(g)) {
+  getOff()
   stepBack(true)
   aim = keyboard ? casas[all.indexOf(g.houses[0])] : null
   go(seat(x))
@@ -636,6 +693,7 @@ Promise.all(['700 19px Rethink', '700 36px Overpass'].map((f) => document.fonts.
 let saved
 try { saved = localStorage.getItem('idioma') } catch { /* as above */ }
 speak(TEXTS[saved] ? saved : 'en')
+watch()
 
 /* ---------- the entrance: ten pieces of paper fall and spell the name, and Farid looks out of the A ---------- */
 if (!still.matches && scrollY < 10) {
