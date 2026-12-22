@@ -48,7 +48,7 @@ a { color: inherit; }
 .titulo { font-size: clamp(38px, 5.4vw, 80px); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-bottom: 10px; }
 
 /* The avenue behind the houses: buses and flags are small pictures of their own, so moving them costs little. */
-#avenida-viva { overflow: visible; pointer-events: none; } #avenida-viva svg { position: absolute; display: block; overflow: visible; }
+.viva { overflow: visible; pointer-events: none; } .viva svg { position: absolute; display: block; overflow: visible; }
 .edificio { transition: opacity .3s; } .zapatos { opacity: .6; } .cerca .alto { opacity: 0; }
 
 /* Up close: the houses of one street fill the screen. The drawing behind moves with the same camera. */
