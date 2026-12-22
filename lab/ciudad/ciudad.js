@@ -1,6 +1,6 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
-import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STEEL, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, toggle, upper, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, toggle, upper, wall } from '../rejas/houses.js'
 const $ = (s) => document.querySelector(s)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -40,7 +40,7 @@ const G = [
   { id: 'logros', name: 'Logros', houses: [{ key: 'logros', art: ART.logros }] },
   { id: 'contacto', name: 'Contacto', houses: [{ key: 'contacto', art: ART.contacto }] },
 ]
-const GAP = 1.1, EDGE = .5, POST = .32, POST2 = .12 // in house widths
+const GAP = 1.1, EDGE = .5, POST = .2 // in house widths
 
 /* ---------- outlines that can turn into one another: always N points, clockwise from the top left ---------- */
 const N = 64
@@ -78,7 +78,7 @@ const PIECES = [
   { to: 'taller', shape: 'rect', color: TEAL, end: BLUE, wide: [52.5, 0, 8, 34], tall: [2, 50, 10, 40], at: .28, world: true },
   { to: 'ventanilla', shape: 'arch', color: RED, wide: [22, 3, 28, 31], tall: [36, 0, 44, 44], at: .12, world: true },
   { to: 'posya', shape: 'rect', color: INK, end: YELLOW, wide: [0, 0, 8, 34], tall: [2, 0, 11, 44], at: .24, world: true },
-  { to: 'post', shape: 'rect', color: INK, end: STEEL, wide: [75, 11, 8, 23], tall: [36, 63, 10, 27], at: .34, world: true },
+  { to: 'post', shape: 'rect', color: INK, wide: [75, 11, 8, 23], tall: [36, 63, 10, 27], at: .34, world: true },
   { to: 'bench', shape: 'rect', color: INK, wide: [6.5, 13, 9.5, 8], tall: [11, 17, 13, 10], at: .32, world: true },
   { to: 'road', shape: 'rect', color: INK, end: '#4b4640', wide: [6.5, 0, 13.5, 8.6], tall: [11, 0, 18, 11], at: .08 },
 ]
@@ -96,10 +96,21 @@ const palm = () => rect(STONE, -6, -440, 12, 440, .8) + [0, 1, 2, 3, 4, 5, 6, 7,
 const guayacan = () => rect(EARTH, -8, -140, 16, 140) + poly(EARTH, [[-4, -120], [4, -128], [44, -176], [36, -182]], .5) + [[-46, -164, 40], [42, -170, 42], [-22, -216, 42], [28, -224, 38], [0, -168, 44]].map(([x, y, q]) => poly(YELLOW, Array.from({ length: 11 }, (_, k) => [x + Math.cos(k * .571) * q, y + Math.sin(k * .571) * q]), 3)).join('')
   + [[-58, -178], [-34, -148], [-30, -232], [4, -206], [38, -238], [54, -178], [20, -156], [-8, -174]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${CLAY}"/>`).join('')
 const greenery = `${G.map(() => `<g class="arbol">${palm()}</g><g class="arbol">${guayacan()}</g>`).join('')}`
-// Green road signs on two steel posts: capitals, a white line just inside the edge, and an arrow to the houses.
-const signs = G.map((g, i) => `<g class="poste">${i === 1 ? '' : `<rect class="palo" fill="${STEEL}"/>`}<rect class="palo segundo" fill="${STEEL}"/><g class="senal papel"><rect class="lamina" x="-16" height="60" rx="7" fill="${SIGN}"/><rect class="filo" x="-12" y="4" height="52" rx="4" fill="none" stroke="${WHITE}" stroke-width="2.5"/>
-  <text class="calle" transform="translate(2 42.5) scale(.84 1)" fill="${WHITE}" font-family="Overpass" font-weight="700" font-size="36" letter-spacing="1.5">${g.name.toUpperCase()}</text><path class="flecha" fill="${WHITE}" d="M-15 -6H0V-15L16 0L0 15V6H-15z"/></g></g>`).join('')
-svg.innerHTML = `<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>${piece(0)}${piece(1)}<path id="iglesia" class="papel" fill="${WHITE}" d="M-19 26V-10h7V-22l5-9 5 9v12l14-7 14 7v36z"/>${piece(2)}
+// A street lamp that also carries a green road sign: capitals, a white line inside the edge, an arrow to the houses.
+const signs = G.map((g, i) => `<g class="poste">${i === 1 ? '' : `<rect class="palo" fill="${INK}"/>`}<g class="farol papel"><circle r="7" fill="${INK}"/><path fill="none" stroke="${INK}" stroke-width="4" d="M0 22H-30V32"/><path fill="${INK}" d="M-40 32h20l5 12h-30z"/><path fill="${YELLOW}" d="M-43 44h26l-5 24h-16z"/><path fill="${INK}" d="M-39 68h18v5h-18z"/></g>
+  <g class="senal papel"><rect class="lamina" height="60" rx="7" fill="${SIGN}"/><rect class="filo" x="4" y="4" height="52" rx="4" fill="none" stroke="${WHITE}" stroke-width="2.5"/>
+  <text class="calle" transform="translate(18 42.5) scale(.84 1)" fill="${WHITE}" font-family="Overpass" font-weight="700" font-size="36" letter-spacing="1.5">${g.name.toUpperCase()}</text><path class="flecha" fill="${WHITE}" d="M-15 -6H0V-15L16 0L0 15V6H-15z"/></g></g>`).join('')
+// Monserrate: the white sanctuary on the hill, its bell tower and the trees around it.
+const MONSERRATE = (() => {
+  const shape = (c, d) => `<path fill="${c}" d="${d}"/>`, arch = (x, y, w, h) => shape(INK, `M${x - w / 2} ${y}v${-h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${h - w / 2}z`)
+  const bush = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, cypress = (x, h) => shape(DEEP, `M${x - 5} 4C${x - 7} ${-h * .4} ${x - 2} ${-h * .8} ${x} ${-h}C${x + 2} ${-h * .8} ${x + 7} ${-h * .4} ${x + 5} 4z`)
+  return cypress(-44, 34) + cypress(45, 28) + shape(WHITE, 'M-36 4V-20H36V4z') + shape(CLAY, 'M-39 -19L-33 -28H33L39 -19z') + [-29, -20, 20, 29].map((x) => arch(x, -5, 5, 10)).join('')
+    + shape(WHITE, 'M-15 4V-32L0 -43L15 -32V4z') + shape(CLAY, 'M-18 -30L0 -44L18 -30L16 -27L0 -39L-16 -27z')
+    + shape(WHITE, 'M-9 -28V-62H9V-28z') + shape(STONE, 'M-11 -44H11V-41H-11zM-11 -63H11V-60H-11z') + arch(0, -47, 6, 11) + shape(WHITE, 'M-6.500 -63V-74H6.500V-63z'.replaceAll('6.500', '6.5')) + arch(0, -64, 4, 7) + shape(CLAY, 'M-9 -73L0 -90L9 -73z')
+    + `<path stroke="${INK}" stroke-width="1.8" d="M0 -89V-101M-4 -97H4"/>` + arch(0, 4, 9, 19) + `<circle cy="-26" r="3.6" fill="${INK}"/>`
+    + bush(-37, 5, 8, TEAL) + bush(-26, 7, 6, DEEP) + bush(37, 5, 8, DEEP) + bush(26, 7, 6, TEAL)
+})()
+svg.innerHTML = `<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>${piece(0)}${piece(1)}<g id="iglesia">${MONSERRATE}</g>${piece(2)}
   <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}${greenery}</g>
   <g id="paredes">${[3, 4, 5, 6].map(piece).join('')}</g>
   <g id="retrato" clip-path="url(#corte)"><image href="../img/portrait.webp"/></g>
@@ -148,7 +159,7 @@ function measure() {
   const px = ([x, y, pw, ph]) => [ox + x * u, oy + y * u, pw * u, ph * u]
   const local = (key, pts) => { const h = all.find((q) => q.key === key); return pts.map(([x, y]) => [h.x + x * s, ground + (y - 600) * s]) }
   // Signs hang above the highest roof.
-  plan.tall = 612 * s + 62; plan.sign = wide ? 1 : .86
+  plan.tall = 606 * s + 56; plan.lamp = wide ? .95 : .8; plan.sign = wide ? .68 : .6
   const r = Math.min(W, H) * .062, g1 = plan.gap1
   const peak = ground - 600 * s
   const targets = {
@@ -157,7 +168,7 @@ function measure() {
     nearHill: hill(-30, W + 40 + pan * .06, ground, [.0, .08, .02, .1, .03, .09].map((k) => peak + H * (.17 - k))),
     ventanilla: local('ventanilla', BODY.ventanilla), aquanova: local('aquanova', BODY.aquanova), posya: local('posya', BODY.posya), taller: local('taller', BODY.taller),
     post: box(G[1].x0 - POST * w - 4, ground - plan.tall, 8, plan.tall),
-    bench: bench(g1 - w * .22, ground, w * .38, 62 * s),
+    bench: bench(g1 - w * .16, ground, w * .38, 62 * s),
     road: box(-30, ground, W * 1.4, H - ground + 30),
   }
   PIECES.forEach((p, i) => { from[i] = resample(SHAPES[p.shape](px(p[key]))); to[i] = resample(targets[p.to]) })
@@ -173,9 +184,9 @@ function measure() {
   plan.church = top
   postes.forEach((el) => {
     const text = el.querySelector('.calle').getComputedTextLength() * .84
-    el.querySelector('.lamina').setAttribute('width', text + 76)
-    el.querySelector('.filo').setAttribute('width', text + 68)
-    el.querySelector('.flecha').setAttribute('transform', `translate(${text + 30} 30) rotate(45)`)
+    el.querySelector('.lamina').setAttribute('width', text + 74)
+    el.querySelector('.filo').setAttribute('width', text + 66)
+    el.querySelector('.flecha').setAttribute('transform', `translate(${text + 44} 30) rotate(45)`)
   })
   for (const el of svg.querySelectorAll('#anden rect')) for (const [k, v] of Object.entries({ x: 0, y: ground, width: W + 80, height: H - ground })) el.setAttribute(k, v)
   svg.querySelector('#anden rect').setAttribute('height', 13)
@@ -224,7 +235,7 @@ function render() {
   })
   const rise = (k) => pop(clamp((p - .72 - k * .02) / .16))
   arboles.forEach((el, i) => {
-    const gap = Math.floor(i / 2) + 1, k = s * (i % 2 ? .95 : 1), x = plan[`gap${gap}`] + (i % 2 ? -.03 : -.36) * w
+    const gap = Math.floor(i / 2) + 1, k = s * (i % 2 ? .95 : 1), x = plan[`gap${gap}`] + (i % 2 ? .03 : -.34) * w
     el.style.display = seen(x - walk, w) ? '' : 'none'
     el.setAttribute('transform', `translate(${(x - walk).toFixed(1)} ${ground}) scale(${k} ${(k * rise(gap)).toFixed(4)})`)
   })
@@ -234,7 +245,7 @@ function render() {
     el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${s} ${(s * rise(i + 1)).toFixed(4)})`)
   })
   const late = clamp((p - .86) / .1)
-  svg.querySelector('#iglesia').setAttribute('transform', `translate(${(plan.church[0] - walk * .03).toFixed(1)} ${plan.church[1] + (W > 820 ? 8 : 0) - (1 - pop(late)) * -60}) scale(${W > 820 ? 1.35 : .8})`)
+  svg.querySelector('#iglesia').setAttribute('transform', `translate(${(plan.church[0] - walk * .03).toFixed(1)} ${plan.church[1] + 2 - (1 - pop(late)) * -60}) scale(${W > 820 ? .52 : .42})`)
   svg.querySelector('#iglesia').style.opacity = late > 0 ? 1 : 0
   svg.querySelector('#cuerda').style.opacity = late
   svg.querySelector('#cuerda').setAttribute('transform', `translate(${(-walk).toFixed(1)} 0)`)
@@ -243,11 +254,10 @@ function render() {
   svg.querySelector('#adoquin').setAttribute('patternTransform', `translate(${(-walk).toFixed(1)} ${ground + 18})`)
   postes.forEach((el, i) => {
     const x = G[i].x0 - POST * w - walk, open = pop(clamp((p - .84 - i * .01) / .12)), up = plan.tall * rise(i)
-    for (const pole of el.querySelectorAll('.palo')) {
-      const at = pole.classList.contains('segundo') ? x + (POST - POST2) * w : x
-      for (const [k, v] of Object.entries({ x: at - 4, y: ground - up, width: 8, height: Math.max(0, up) })) pole.setAttribute(k, v)
-    }
-    el.querySelector('.senal').setAttribute('transform', `translate(${x.toFixed(1)} ${(ground - plan.tall - 5).toFixed(1)}) scale(${(plan.sign * open).toFixed(3)} ${plan.sign})`)
+    const pole = el.querySelector('.palo'), top = ground - plan.tall
+    if (pole) for (const [k, v] of Object.entries({ x: x - 4, y: ground - up, width: 8, height: Math.max(0, up) })) pole.setAttribute(k, v)
+    el.querySelector('.farol').setAttribute('transform', `translate(${x.toFixed(1)} ${top.toFixed(1)}) scale(${(plan.lamp * open).toFixed(3)})`)
+    el.querySelector('.senal').setAttribute('transform', `translate(${(x + 2).toFixed(1)} ${(top + 9).toFixed(1)}) scale(${(plan.sign * open).toFixed(3)} ${plan.sign})`)
     el.querySelector('.senal').style.visibility = open > 0 ? 'visible' : 'hidden'
   })
   $('#intro').style.opacity = 1 - clamp((p - .02) / .1)
@@ -291,8 +301,8 @@ const JOBS = [
   ['Cal y piedra', 'Los muros blancos y los andenes. Dejan descansar la vista entre los colores fuertes.', { Cal: WHITE, Piedra: STONE }],
   ['Barro', 'Todos los techos, las materas y los troncos. Es lo que une a las casas.', { Teja: CLAY, Tierra: EARTH }],
   ['Monte', 'Los cerros y las hojas. El verde oscuro también pinta algunas casas.', { Niebla: MIST, Cerro: TEAL, Bosque: DEEP }],
-  ['Hierro', 'El texto y las rejas.', { Tinta: INK }],
-  ['Señales', 'Solo para los letreros de las calles y sus postes.', { Señal: SIGN, Acero: STEEL }],
+  ['Hierro', 'El texto, los postes y las rejas.', { Tinta: INK }],
+  ['Señales', 'Solo para los letreros de las calles.', { Señal: SIGN }],
 ]
 $('#paleta').insertAdjacentHTML('beforeend', JOBS.map(([name, job, colors]) => `<div class="grupo"><h3>${name}</h3><p>${job}</p><ul>${Object.entries(colors).map(([n, c]) => `<li><span style="background:${c}"></span><b>${n}</b>${c}</li>`).join('')}</ul></div>`).join(''))
 
