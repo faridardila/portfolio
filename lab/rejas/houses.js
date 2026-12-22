@@ -14,6 +14,7 @@ export const rect = (fill, x, y, w, h, a) => poly(fill, [[x, y], [x + w / 2, y],
 export const YELLOW = '#ffd84d', RED = '#c52929', BLUE = '#1f3f94' // sky and paint: the three colours of the flag
 export const WHITE = '#fbfaf6', STONE = '#d9d5ca', INK = '#141414' // limewash, stone, iron and text
 export const CLAY = '#c4622d', EARTH = '#a8482a' // roof tiles, pots and tree trunks
+export const SIGN = '#0b6e49', STEEL = '#8d908f' // road signs and their posts
 export const MIST = '#7cc4a4', TEAL = '#3aa89c', DEEP = '#17564f' // hills and leaves
 export const DARKRED = '#8f1a1f', NAVY = '#142a66' // shade of red and blue, for the base of a painted wall
 
