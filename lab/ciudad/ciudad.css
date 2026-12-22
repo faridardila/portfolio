@@ -19,9 +19,11 @@ a { color: inherit; }
 .papel { filter: drop-shadow(0 2px 2px #0005); }
 #lienzo a:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
 #lienzo a:hover .fachada { filter: brightness(1.08); }
-#intro { position: absolute; left: clamp(18px, 4vw, 60px); right: clamp(18px, 4vw, 60px); bottom: clamp(20px, 4.5svh, 44px); display: grid; grid-template-columns: 1.1fr 1.4fr auto; gap: 14px clamp(24px, 4vw, 64px); align-items: end; }
-.rol { font-size: clamp(27px, 3vw, 44px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
-.pista { font-weight: 700; max-width: 13em; }
+#intro { position: absolute; left: clamp(18px, 4vw, 60px); right: clamp(18px, 4vw, 60px); bottom: clamp(20px, 4.5svh, 44px); display: grid; grid-template-columns: minmax(0, 46em) auto; justify-content: space-between; gap: 18px clamp(24px, 4vw, 64px); align-items: end; font-size: clamp(16px, 1.4vw, 21px); text-wrap: pretty; }
+.junto { white-space: nowrap; }
+.boton { display: inline-flex; align-items: center; justify-self: start; min-height: 52px; padding: 0 28px; background: var(--ink); color: var(--white); font-size: 18px; font-weight: 700; text-decoration: none; white-space: nowrap; clip-path: polygon(1% 5%, 98% 0, 100% 94%, 60% 98%, 0 100%); }
+.boton:hover { background: var(--crimson); }
+.boton:focus-visible { outline-color: var(--white); outline-offset: -7px; }
 #llegada { position: absolute; left: clamp(18px, 4vw, 60px); top: clamp(72px, 11svh, 110px); font-size: clamp(38px, 5.4vw, 80px); font-weight: 800; letter-spacing: -.04em; line-height: 1; opacity: 0; }
 
 #proyectos { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 84px; background: var(--yellow); position: relative; border-bottom: 26px solid #4b4640; }

@@ -69,7 +69,7 @@ const SHAPES = {
 }
 
 // Letters as [x, y, width, height], and what each piece becomes. World pieces stand in the street and move with it.
-const STAGE = { wide: [106.5, 34, 6], tall: [82, 90, 7] }
+const STAGE = { wide: [106.5, 34, 6], tall: [82, 90, 14] }
 const PIECES = [
   { to: 'sun', shape: 'disc', color: WHITE, wide: [74.4, 0, 9.2, 9.2], tall: [35.2, 50, 11.6, 11.6], at: .3 },
   { to: 'farHill', shape: 'half', color: TEAL, end: MIST, wide: [59, 0, 12.5, 18.5], tall: [10.5, 50, 16, 22], at: 0 },
@@ -134,7 +134,7 @@ const hill = (x0, x1, base, tops) => { // smooth ridge through a few tops
 function measure() {
   W = innerWidth; H = $('#escena').clientHeight
   const wide = W > 820, key = wide ? 'wide' : 'tall', [nw, nh, head] = STAGE[key]
-  const intro = $('#intro').offsetHeight + (wide ? 70 : 44)
+  const intro = H - $('#intro').offsetTop + (wide ? 34 : 24)
   // The name fills the space between the menu and the introduction.
   u = Math.min((W - (wide ? 100 : 36)) / nw, (H - 74 - intro) / (nh + head))
   ox = (W - nw * u) / 2; oy = 74 + head * u + Math.max(0, H - 74 - intro - (nh + head) * u) / 2
