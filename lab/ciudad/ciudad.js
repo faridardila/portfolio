@@ -5,6 +5,7 @@ import { closed, opened } from './back.js'
 import { CONTACT } from './contact.js'
 import { JOBS } from './jobs.js'
 import { TEXTS } from './texts.js'
+import { AFTER, IN_GAP, THINGS, THING_TEXTS } from './things.js'
 import { WINS } from './wins.js'
 import { WORK } from './work.js'
 import { enter, setUpRoom } from './room.js'
@@ -39,7 +40,8 @@ const G = [
   { id: 'logros', visits: WINS, houses: WINS.map(visit) },
   { id: 'contacto', visits: [CONTACT], houses: [visit(CONTACT)] },
 ]
-const GAP = 1.1, EDGE = .5, POST = .2 // in house widths
+const GAP = 1.9, NEXT = .36, EDGE = .5, POST = .2 // in house widths: between streets, between houses, at the start, before a street
+const PACE = .75 // how much scrolling a step along the street takes
 
 /* ---------- outlines that can turn into one another: always N points, clockwise from the top left ---------- */
 const N = 64
@@ -109,6 +111,7 @@ const MONSERRATE = (() => {
     + `<path stroke="${INK}" stroke-width="1.8" d="M0 -89V-101M-4 -97H4"/>` + arch(0, 4, 9, 19) + `<circle cy="-26" r="3.6" fill="${INK}"/>`
     + bush(-37, 5, 8, TEAL) + bush(-26, 7, 6, DEEP) + bush(37, 5, 8, DEEP) + bush(26, 7, 6, TEAL)
 })()
+const things = [...G.flatMap((g) => g.houses.map((h) => AFTER[h.key]).filter(Boolean)), ...IN_GAP]
 // Four sheets, one over the other. Once the street is built, walking only slides them, which any phone can do smoothly.
 const sheet = (inner, id = '') => `<svg class="capa"${id}>${inner}</svg>`
 svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${MONSERRATE}</g>`) + sheet(piece(2)) + sheet(`<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>
@@ -117,12 +120,13 @@ svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${MONSERRATE
   <g id="retrato" clip-path="url(#corte)"><image href="../img/portrait.webp"/></g>
   <g id="casas">${all.map((h) => { const inner = `<g class="fachada">${h.art()}</g>`; return `<g class="casa" data-key="${h.key}">${h.href ? `<a href="${h.href}" aria-label="${h.name}">${inner}</a>` : inner}</g>` }).join('')}</g>
   ${piece(9)}<g id="anden"><rect fill="${STONE}"/><rect fill="url(#adoquin)"/></g>${piece(8)}${piece(7)}
+  <g id="cosas">${things.map((key) => `<g class="cosa papel" data-thing="${key}" role="button" tabindex="0"><rect x="-70" y="${-THINGS[key].h}" width="140" height="${THINGS[key].h}" fill="none" pointer-events="all"/>${THINGS[key].art()}</g>`).join('')}</g>
   <g id="cuerda"><path fill="none" stroke="${INK}" stroke-width="2.5"/>${['../letter/photo-1.jpg', '../letter/photo-2.jpg'].map((f) => `<g class="foto papel"><rect x="-31" width="62" height="70" fill="#fff"/><image href="${f}" x="-26" y="5" width="52" height="50" preserveAspectRatio="xMidYMid slice"/><rect x="-3" y="-7" width="6" height="14" fill="${RED}"/></g>`).join('')}</g>
   <g id="postes">${signs}</g>`)
 const sheets = [...svg.children].map((el, i) => [el, [0, .03, .06, 1][i]]) // how fast each one passes by
 const polys = PIECES.map((_, i) => svg.querySelector(`[data-piece="${i}"]`))
 polys[PIECES.findIndex((q) => q.to === 'sun')].classList.add('sol')
-const casas = [...svg.querySelectorAll('.casa')], arboles = [...svg.querySelectorAll('.arbol')], postes = [...svg.querySelectorAll('.poste')], hitos = [...svg.querySelectorAll('.hito')], fotos = [...svg.querySelectorAll('.foto')]
+const casas = [...svg.querySelectorAll('.casa')], arboles = [...svg.querySelectorAll('.arbol')], postes = [...svg.querySelectorAll('.poste')], hitos = [...svg.querySelectorAll('.hito')], fotos = [...svg.querySelectorAll('.foto')], cosas = [...svg.querySelectorAll('.cosa')]
 
 /* ---------- layout ---------- */
 let W, H, w, s, ground, streetW, pan, morph, u, ox, oy, plan = {}, from = [], to = [], face
@@ -147,17 +151,17 @@ function measure() {
   ground = H - (wide ? 74 : 70)
   let x = w * EDGE
   G.forEach((g, i) => {
-    if (i) { plan[`gap${i}`] = x + w * GAP / 2; x += w * GAP }
+    if (i) { plan[`gap${i}`] = x + w * GAP / 2; plan[IN_GAP[i - 1]] = x + w * (GAP / 2 + .14); x += w * GAP }
     g.x0 = x
-    for (const h of g.houses) { h.x = x; x += w }
+    g.houses.forEach((h, k) => { if (k) x += w * NEXT; h.x = x; x += w; if (AFTER[h.key]) plan[AFTER[h.key]] = x + w * NEXT / 2 })
     g.x1 = x
   })
   // Room to walk a little past the last house, so the menu can tell the last two groups apart.
   const [l, c] = G.slice(-2).map((g) => (g.x0 + g.x1) / 2)
-  plan[`gap${G.length}`] = x + w * .62
+  plan[`gap${G.length}`] = x + w * 1.06
   streetW = Math.max(x + w * EDGE, (l + c) / 2 + W / 2 + w * .3)
   pan = Math.max(0, streetW - W); morph = H * 1.5
-  $('#viaje').style.height = `${H + morph + H * .2 + pan + H * .3}px`
+  $('#viaje').style.height = `${H + morph + H * .2 + pan * PACE + H * .3}px`
   for (const [el] of sheets) for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, width: W, height: H })) el.setAttribute(k, v)
 
   const px = ([x, y, pw, ph]) => [ox + x * u, oy + y * u, pw * u, ph * u]
@@ -172,7 +176,7 @@ function measure() {
     nearHill: hill(-30, W + 40 + pan * .06, ground, [.0, .08, .02, .1, .03, .09].map((k) => peak + H * (.17 - k))),
     ventanilla: local('ventanilla', BODY.ventanilla), aquanova: local('aquanova', BODY.aquanova), posya: local('posya', BODY.posya), taller: local('taller', BODY.taller),
     post: box(G[1].x0 - POST * w - 4, ground - plan.tall, 8, plan.tall),
-    bench: bench(g1 - w * .16, ground, w * .38, 62 * s),
+    bench: bench(g1 - w * .72, ground, w * .38, 62 * s),
     road: box(-30, ground, W * 1.4, H - ground + 160),
   }
   PIECES.forEach((p, i) => { from[i] = resample(SHAPES[p.shape](px(p[key]))); to[i] = resample(targets[p.to]) })
@@ -197,17 +201,19 @@ function measure() {
   const L = G[3], a = [L.x1 - 6 * s, ground - 420 * s], b = [G[4].x0 - POST * w, ground - 330 * s]
   // The photos of the wins hang between their house and the next lamp post.
   svg.querySelector('#cuerda > path').setAttribute('d', `M${a}Q${(a[0] + b[0]) / 2} ${Math.max(a[1], b[1]) + 34 * s} ${b}`)
-  plan.fotos = [.3, .72].map((t) => [a[0] + (b[0] - a[0]) * t, (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * (Math.max(a[1], b[1]) + 34 * s) + t * t * b[1]])
+  plan.fotos = [.45, .84].map((t) => [a[0] + (b[0] - a[0]) * t, (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * (Math.max(a[1], b[1]) + 34 * s) + t * t * b[1]])
   // On a low screen the towers would stand behind the title.
   const title = $('#llegada')
-  svg.classList.toggle('bajo', ground - 890 * s < title.offsetTop + title.offsetHeight)
+  const under = title.offsetTop + title.offsetHeight
+  svg.classList.toggle('bajo', ground - 890 * s < under)
+  svg.classList.toggle('tapada', plan.church[1] - 56 < under && plan.church[0] - 30 < title.offsetLeft + title.offsetWidth)
   render()
   follow()
 }
 
 /* ---------- one frame, from how far the page has scrolled ---------- */
 const clamp = (v) => Math.max(0, Math.min(1, v))
-const strolled = () => clamp((scrollY - morph - H * .2) / (pan || 1)) * pan // how far along the street
+const strolled = () => clamp((scrollY - morph - H * .2) / (pan * PACE || 1)) * pan // how far along the street
 const ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const pop = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2)
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
@@ -246,9 +252,14 @@ function render() {
   })
   const rise = (k) => pop(clamp((p - .72 - k * .02) / .16))
   arboles.forEach((el, i) => {
-    const gap = Math.floor(i / 2) + 1, k = s * (i % 2 ? .95 : 1), x = plan[`gap${gap}`] + (i % 2 ? .03 : -.34) * w
+    const gap = Math.floor(i / 2) + 1, k = s * (i % 2 ? .95 : 1), x = plan[`gap${gap}`] + (i % 2 ? -.53 : -.8) * w
     el.style.display = inReach(x) ? '' : 'none'
     el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${k} ${(k * rise(gap)).toFixed(4)})`)
+  })
+  cosas.forEach((el, i) => {
+    const x = plan[things[i]], t = rise(i % 5)
+    el.style.visibility = t > 0 && inReach(x) ? 'visible' : 'hidden'
+    el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground + 3}) scale(${s} ${(s * t).toFixed(4)})`)
   })
   hitos.forEach((el, i) => {
     const x = G[LANDMARKS[i].group].x1 - w * .5
@@ -289,6 +300,7 @@ function stroll() {
   const walk = strolled()
   svg.classList.toggle('anda', settled && close === null)
   for (const [el, pace] of sheets) el.style.transform = walk * pace ? `translate(${(-walk * pace).toFixed(2)}px, 0)` : ''
+  if (told) tell(told)
   // Which group is in the middle of the screen?
   const far = (g) => Math.abs((g.x0 + g.x1) / 2 - walk - W / 2), here = close !== null ? group.id : settled ? G.reduce((best, g) => (far(g) < far(best) ? g : best)).id : null
   if (here === current) return
@@ -296,10 +308,32 @@ function stroll() {
   for (const a of $('#menu').children) a.dataset.id === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
 }
 
+/* ---------- the things between the houses tell what they mean ---------- */
+const nota = $('#nota')
+let told = null
+function tell(key) { // a paper note over the thing, that walks along with it
+  told = key
+  nota.hidden = !key || close !== null
+  if (nota.hidden) return
+  const said = THING_TEXTS[document.documentElement.lang][key]
+  if (nota.textContent !== said) nota.textContent = said
+  const x = plan[key] - strolled(), half = nota.offsetWidth / 2, at = Math.max(half + 12, Math.min(W - half - 12, x))
+  if (x < -w / 2 || x > W + w / 2) { nota.hidden = true; return } // out of sight, for now
+  nota.style.transform = `translate(${(at - half).toFixed(1)}px, ${(ground - THINGS[key].h * s - 16 - nota.offsetHeight).toFixed(1)}px)`
+  nota.style.setProperty('--punta', `${Math.max(16, Math.min(half * 2 - 16, x - at + half)).toFixed(1)}px`)
+}
+const thingAt = (e) => e.target.closest?.('.cosa')?.dataset.thing ?? null
+svg.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') tell(thingAt(e)) })
+svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') tell(null) })
+svg.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) tell(thingAt(e)) })
+svg.addEventListener('focusout', () => tell(null))
+addEventListener('click', (e) => tell(thingAt(e)))
+addEventListener('keydown', (e) => { if (e.key === 'Escape') tell(null) })
+
 /* ---------- menu, houses that open below, keyboard ---------- */
 $('#menu').innerHTML = G.map((g) => `<a href="#${g.id}" data-id="${g.id}"></a>`).join('')
 const go = (top) => scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' })
-const seat = (x) => morph + H * .2 + Math.max(0, Math.min(pan, x - W / 2))
+const seat = (x) => morph + H * .2 + Math.max(0, Math.min(pan, x - W / 2)) * PACE
 $('#menu').addEventListener('click', (e) => {
   const g = G.find((q) => q.id === e.target.dataset.id)
   if (!g) return
@@ -310,7 +344,8 @@ $('.bajar').addEventListener('click', (e) => walkTo(G[0], e.detail === 0, 0))
 $('.logo').addEventListener('click', (e) => { e.preventDefault(); stepBack(true); go(0) })
 // With a keyboard, walking to a street also moves the focus to its first house, as soon as the houses stand.
 let aim = null
-function walkTo(g, keyboard, x = (g.x0 + g.x1) / 2) {
+const start = (g) => (W > 820 ? (g.x0 + g.x1) / 2 : Math.min((g.x0 + g.x1) / 2, g.x0 + w * .9)) // a phone shows one house at a time: the first
+function walkTo(g, keyboard, x = start(g)) {
   stepBack(true)
   aim = keyboard ? casas[all.indexOf(g.houses[0])] : null
   go(seat(x))
@@ -318,8 +353,8 @@ function walkTo(g, keyboard, x = (g.x0 + g.x1) / 2) {
 }
 svg.addEventListener('focusin', (e) => { // the street follows the focus
   if (!e.target.matches(':focus-visible') || close !== null) return
-  const { left, right } = e.target.getBoundingClientRect()
-  if (left < 0 || right > W) go(seat(all[casas.indexOf(e.target.closest('.casa'))].x + w / 2))
+  const { left, right } = e.target.getBoundingClientRect(), thing = e.target.dataset.thing
+  if (left < 0 || right > W) go(seat(thing ? plan[thing] : all[casas.indexOf(e.target.closest('.casa'))].x + w / 2))
 })
 const street = $('#street'), backdrop = $('.fondo')
 let windows = [], group = G[0]
@@ -336,14 +371,14 @@ const near = $('#cerca')
 let close = null, moving = []
 // Where everything stands once the camera is close: k times bigger, moved by (dx, dy).
 function shot() {
-  const wide = W > 820, n = group.visits.length, soil = wide ? 54 : 48
+  const wide = W > 820, n = group.visits.length, span = n + (n - 1) * NEXT, soil = wide ? 54 : 48
   // On a tall enough screen, the cathedral rises between the hint and the button.
   const towers = wide && !svg.classList.contains('bajo') && group.id === 'experiencia', top = towers ? 84 : wide ? 128 : 192
-  const k = Math.min((wide ? W * .86 / n : W * .78) / w, (H - soil - top) / (towers ? 890 * s : plan.tall)), hw = w * k
-  const pad = wide ? (W - hw * n) / 2 + hw * .06 : (W - hw) / 2
+  const k = Math.min((wide ? W * .92 / span : W * .78) / w, (H - soil - top) / (towers ? 890 * s : plan.tall)), hw = w * k
+  const pad = wide ? (W - hw * span) / 2 + (n > 3 ? 0 : hw * .06) : (W - hw) / 2
   svg.classList.toggle('torres', towers)
-  near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil + near.clientHeight - H}px`)
-  backdrop.style.width = `${Math.ceil(pad * 2 + hw * n)}px`
+  near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--entre', `${hw * NEXT}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil + near.clientHeight - H}px`)
+  backdrop.style.width = `${Math.ceil(pad * 2 + hw * span)}px`
   const y = H - soil - k * ground
   // Monserrate steps aside when it would reach the hint.
   svg.classList.toggle('sin-iglesia', y + k * (plan.church[1] - 56) < (wide ? 104 : 186))
@@ -398,6 +433,7 @@ const opening = (i) => () => { // where the window, or the door, of a drawn hous
 // One click: the camera walks up to the house and goes straight in.
 async function approach(g, i) {
   if (close !== null) return
+  tell(null)
   direct = W <= 820
   if (direct) { group = g; drawn(i).querySelector('a').focus({ preventScroll: true }); return enter(g.visits, i, opening(i)) }
   settleIn(g)
@@ -489,6 +525,7 @@ function speak(lang) {
   $('#idioma').setAttribute('aria-label', t.choose)
   $('#idioma').value = lang
   svg.setAttribute('aria-label', t.drawing)
+  cosas.forEach((el, i) => el.setAttribute('aria-label', THING_TEXTS[lang][things[i]]))
   measure()
   // Some letters live in a second font file, so measure again once it is here.
   document.fonts.load('700 36px Overpass', t.groups.join('').toLocaleUpperCase(lang)).then(measure)
