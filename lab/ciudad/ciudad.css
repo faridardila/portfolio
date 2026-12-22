@@ -34,7 +34,8 @@ a { color: inherit; }
 #lienzo { transform-origin: 0 0; overflow: visible; }
 #lienzo .sol { transition: opacity .3s; } .cerca #lienzo .sol { opacity: 0; } .cerca #lienzo [data-piece] { filter: none; }
 /* Towers that would stand behind the hint step aside. */
-.hito { transition: opacity .3s; } .cerca #lienzo:not(.torres) .hito, .cerca .hito:first-child { opacity: 0; }
+.hito { transition: opacity .3s; } .bajo .hito { opacity: 0; } .cerca #lienzo:not(.torres) .hito, .cerca .hito:first-child { opacity: 0; }
+.cerca .sin-iglesia #iglesia { visibility: hidden; }
 .cerca #llegada { visibility: hidden; }
 #cerca { position: fixed; z-index: 5; inset: 0; }
 #cerca[hidden] { display: none; }

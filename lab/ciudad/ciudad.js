@@ -3,6 +3,7 @@ import { DESIGNS, path } from '../rejas/bars.js'
 import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, upper, wall } from '../rejas/houses.js'
 import { JOBS } from './jobs.js'
 import { TEXTS } from './texts.js'
+import { WINS } from './wins.js'
 import { enter, setUpRoom } from './room.js'
 const $ = (s) => document.querySelector(s)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -21,8 +22,6 @@ const ART = {
     + rect(WHITE, 34, 288, 272, 312) + rect(INK, 48, 302, 244, 298) + bars('panels', 2, WHITE, INK, 62, 322, 216, 190) + rect(CLAY, 78, 540, 184, 16) + rect(CLAY, 96, 552, 14, 48) + rect(CLAY, 230, 552, 14, 48) + roof(84, 180, WHITE),
   idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, EARTH)
     + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88),
-  logros: () => wall(YELLOW, 84, BLUE, 52) + upper(BLUE, WHITE, RED) + surround(WHITE, 306) + bars('butterfly', 1, BLUE, '#dfe6f5', 35, 306) + roof(16, 88, BLUE)
-    + Array.from({ length: 11 }, (_, i) => poly([YELLOW, BLUE, RED][i % 3], [[14 + i * 28.5, 250], [40 + i * 28.5, 250], [27 + i * 28.5, 282]], .6)).join(''),
   contacto: () => wall(WHITE, 176, BLUE) + poly(EARTH, [[86, 600], [86, 336], [108, 290], [170, 264], [232, 290], [254, 336], [254, 600]]) + poly(BLUE, [[100, 600], [100, 340], [120, 302], [170, 282], [220, 302], [240, 340], [240, 600]])
     + `<path fill="none" stroke="${WHITE}" stroke-width="3" d="M114 352h42v84h-42zM184 352h42v84h-42zM114 474h42v100h-42zM184 474h42v100h-42z"/>` + rect(INK, 168.5, 284, 3, 316, .3) + `<circle cx="160" cy="456" r="6" fill="${YELLOW}"/><circle cx="180" cy="456" r="6" fill="${YELLOW}"/>`
     + flowers(44, 340, .95, RED) + flowers(44, 440, .95, YELLOW, RED) + flowers(296, 340, .95, YELLOW, RED) + rect(STONE, 278, 424, 36, 54) + `<circle cx="296" cy="451" r="9" fill="${RED}"/>` + roof(84, 180, BLUE),
@@ -38,7 +37,7 @@ const G = [
   { id: 'proyectos', visits: HOUSES, houses: HOUSES.map(visit) },
   { id: 'taller', houses: [{ key: 'taller', art: ART.taller }, { key: 'idiomas', art: ART.idiomas }] },
   { id: 'experiencia', visits: JOBS, houses: JOBS.map(visit) },
-  { id: 'logros', houses: [{ key: 'logros', art: ART.logros }] },
+  { id: 'logros', visits: WINS, houses: WINS.map(visit) },
   { id: 'contacto', houses: [{ key: 'contacto', art: ART.contacto }] },
 ]
 const GAP = 1.1, EDGE = .5, POST = .2 // in house widths
@@ -196,6 +195,9 @@ function measure() {
   // The photos of the wins hang between their house and the next lamp post.
   svg.querySelector('#cuerda > path').setAttribute('d', `M${a}Q${(a[0] + b[0]) / 2} ${Math.max(a[1], b[1]) + 34 * s} ${b}`)
   plan.fotos = [.3, .72].map((t) => [a[0] + (b[0] - a[0]) * t, (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * (Math.max(a[1], b[1]) + 34 * s) + t * t * b[1]])
+  // On a low screen the towers would stand behind the title.
+  const title = $('#llegada')
+  svg.classList.toggle('bajo', ground - 890 * s < title.offsetTop + title.offsetHeight)
   render()
   follow()
 }
@@ -301,12 +303,15 @@ let close = null, moving = []
 function shot() {
   const wide = W > 820, n = group.visits.length, soil = wide ? 54 : 48
   // On a tall enough screen, the cathedral rises between the hint and the button.
-  const towers = wide && H >= 760 && group.id === 'experiencia', top = towers ? 84 : wide ? 128 : 192
+  const towers = wide && !svg.classList.contains('bajo') && group.id === 'experiencia', top = towers ? 84 : wide ? 128 : 192
   const k = Math.min((wide ? W * .86 / n : W * .78) / w, (H - soil - top) / (towers ? 890 * s : plan.tall)), hw = w * k
   const pad = wide ? (W - hw * n) / 2 + hw * .06 : (W - hw) / 2
   svg.classList.toggle('torres', towers)
   near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil}px`)
-  return { k, x: pad - street.scrollLeft - k * (group.x0 - strolled()), y: H - soil - k * ground }
+  const y = H - soil - k * ground
+  // Monserrate steps aside when it would reach the hint.
+  svg.classList.toggle('sin-iglesia', y + k * (plan.church[1] - 56) < (wide ? 104 : 186))
+  return { k, x: pad - street.scrollLeft - k * (group.x0 - strolled()), y }
 }
 const frame = ({ k, x, y }) => `translate(${x}px, ${y}px) scale(${k})`
 const follow = () => { if (close === null) return; carryOn(); svg.style.transform = frame(shot()) }
