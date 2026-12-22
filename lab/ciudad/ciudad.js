@@ -1,6 +1,6 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
-import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, plaque, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
 import { CONTACT } from './contact.js'
 import { JOBS } from './jobs.js'
 import { TEXTS } from './texts.js'
@@ -12,6 +12,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 /* ---------- façades, drawn in a 340 x 600 box that stands on its bottom edge ---------- */
 const bars = (design, version, color, glass, x, y, w = 270, h = 210) => `<g transform="translate(${x} ${y}) scale(${w / 270} ${h / 210})"><path fill="${glass}" d="M0 0h270v210H0z"/><g fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round"><path d="M0 0h270v210H0zM135 0v210"/>${DESIGNS[design](rnd, version).map((p) => `<path d="${path(p)}"${p.piece === 'spear' ? ` fill="${color}"` : p.piece === 'collar' ? ' stroke-width="9"' : p.piece === 'twist' ? ' stroke-width="2.6"' : ''}/>`).join('')}</g></g>`
 const built = (h) => h.art() + (h.shut ? `<g transform="translate(100 ${h.y})">${h.shut()}</g>` : bars(h.design, h.version ?? 0, h.bars, h.glass, 35, h.y))
+  + (h.shut || h.version !== undefined && !h.sign ? '' : `<g class="letrero">${plaque(h.y + 238, (h.sign ?? h.name).length * 15 + 40, h.sign ?? h.name)}</g>`) // names, for phones
 // A house with something behind its window: a click brings the camera closer.
 const visit = (h) => ({ key: h.scene, name: h.name, art: () => built(h), href: `#casa-${h.scene}` })
 // Each letter is a window that turns the page into its language.
@@ -366,9 +367,18 @@ async function zoom(back) {
 const rest = () => { for (const m of moving) m.cancel(); moving = [] }
 const center = (i) => { const h = windows[i].parentElement; street.scrollLeft = h.offsetLeft + h.offsetWidth / 2 - W / 2 }
 const visitHouse = (i) => { close = i; return enter(group.visits, i, () => windows[close].getBoundingClientRect()) }
+// On a phone the street is already close, so a tap goes in from there and closing comes back to it.
+let direct = false
+const drawn = (i) => casas[all.indexOf(group.houses[i])]
+const opening = (i) => () => { // where the window, or the door, of a drawn house is on the screen
+  const h = group.visits[i], [x, w, tall] = h.shut ? [100, 140, 318] : [35, 270, 210]
+  return new DOMRect(group.houses[i].x - strolled() + x * s, ground + (h.y - 600) * s, w * s, tall * s)
+}
 // One click: the camera walks up to the house and goes straight in.
 async function approach(g, i) {
   if (close !== null) return
+  direct = W <= 820
+  if (direct) { group = g; drawn(i).querySelector('a').focus({ preventScroll: true }); return enter(g.visits, i, opening(i)) }
   settleIn(g)
   close = i
   near.hidden = false
@@ -398,7 +408,7 @@ async function stepBack(at_once) {
   near.hidden = true
   svg.inert = false
   document.documentElement.classList.remove('cerca')
-  casas[all.indexOf(group.houses[i])].querySelector('a').focus({ preventScroll: true })
+  drawn(i).querySelector('a').focus({ preventScroll: true })
 }
 near.addEventListener('click', (e) => {
   if (!near.classList.contains('lista')) return
@@ -409,7 +419,17 @@ near.addEventListener('click', (e) => {
 // Scrolling on up or down goes back to the street, so nobody gets stuck here.
 near.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 30 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && near.classList.contains('lista')) stepBack() }, { passive: true })
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && near.classList.contains('lista') && !$('#cuarto').open) stepBack() })
-setUpRoom((i) => { close = i; center(i); return () => windows[i].getBoundingClientRect() }, () => { if (windows.length === 1) stepBack() }) // a house alone: straight back to the street
+setUpRoom((i) => {
+  if (direct) { // the street walks along with you
+    const h = group.houses[i]
+    scrollTo({ top: seat(h.x + w / 2), behavior: 'instant' })
+    render()
+    return opening(i)
+  }
+  close = i; center(i); return () => windows[i].getBoundingClientRect() }, (i) => {
+  if (direct) drawn(i).querySelector('a').focus({ preventScroll: true })
+  else if (windows.length === 1) stepBack()
+}) // a house alone: straight back to the street
 
 svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')

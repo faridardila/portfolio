@@ -43,6 +43,9 @@ export const fern = (x, y, s, c) => [-62, -34, -8, 18, 46, 68].map((r) => `<path
 // Upper floor with three doors that open on to a balcony.
 export const upper = (color, frame, petal, heart) => [30, 134, 238].map((x) => door(x, 112, 72, 128, color, frame)).join('') + balcony(184, 52, color) + [118, 222].map((x) => flowers(x, 162, .74, petal, heart)).join('')
 
+// A white road sign with black capitals names the house.
+export const plaque = (y, w, t) => `<rect x="${170 - w / 2}" y="${y - 4}" width="${w}" height="40" rx="5" fill="${WHITE}"/><rect x="${173.5 - w / 2}" y="${y - .5}" width="${w - 7}" height="33" rx="3" fill="none" stroke="${INK}" stroke-width="2"/><text transform="translate(170 ${y + 26}) scale(.84 1)" text-anchor="middle" font-family="Overpass" font-weight="700" font-size="29" letter-spacing="1" fill="${INK}">${t.toUpperCase()}</text>`
+
 /* Every house is limewash with one paint, or one paint with white trim, always under clay. */
 export const HOUSES = [
   { name: 'Ventanilla Social', scene: 'ventanilla', design: 'butterfly', bars: WHITE, glass: '#2a0c0e', y: 268, top: 186, art: () =>

@@ -108,7 +108,7 @@ async function leave() {
   settle()
   room.classList.remove('saliendo')
   document.documentElement.classList.remove('adentro')
-  left()
+  left(now)
 }
 // Close the bars, change the house, open them again.
 async function walkOn(origins) {
