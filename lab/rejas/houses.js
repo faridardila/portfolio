@@ -9,46 +9,49 @@ export const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 export const cut = (pts, a = 1.2) => pts.map(([x, y]) => `${(x + (rnd() - .5) * 2 * a).toFixed(1)},${(y + (rnd() - .5) * 2 * a).toFixed(1)}`).join(' ')
 export const poly = (fill, pts, a) => `<polygon fill="${fill}" points="${cut(pts, a)}"/>`
 export const rect = (fill, x, y, w, h, a) => poly(fill, [[x, y], [x + w / 2, y], [x + w, y], [x + w, y + h], [x, y + h]], a)
-export const INK = '#141414', RED = '#c52929', DARKRED = '#8f1a1f', TEAL = '#3aa89c', DEEP = '#17564f', WHITE = '#fbfaf6', GREY = '#d9d5ca', CLAY = '#c4622d', BRICK = '#a8482a', MINT = '#e3f3ea'
 
-// A row of clay roof tiles, each one a round-ended strip of paper.
-export const tiles = (x, y, w, n, h = 22) => Array.from({ length: n }, (_, i) => {
-  const t = w / n, a = x + i * t
-  return `<path fill="${i % 2 ? CLAY : '#a94f22'}" d="M${a} ${y}h${t + .6}v${h - t / 2}a${t / 2} ${t / 2} 0 0 1 ${-t - .6} 0z"/>`
-}).join('')
-export const fern = (x, y, s, c) => [-62, -34, -8, 18, 46, 68].map((r) => `<path fill="${c}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C-9 -14 -8 -36 0 -52C8 -36 9 -14 0 0z"/>`).join('')
-// Brick courses, each row shifted by half a brick; and a climbing rose beside the window.
-export const bricks = () => {
-  let out = ''
-  for (let r = 0; r < 15; r++) for (let i = 0; i < 9; i++) if (rnd() > .52) {
-    const x = 10 + i * 38 + (r % 2 ? -16 : 0), y = 214 + r * 22
-    if (x > 6 && x < 296) out += `<path fill="${rnd() > .5 ? '#bd5a37' : '#963d22'}" d="M${x} ${y}h33v17h-33z"/>`
-  }
-  return `<g style="filter:none">${out}</g>`
+/* ---------- palette: every colour has one job ---------- */
+export const YELLOW = '#ffd84d', RED = '#c52929', BLUE = '#1f3f94' // sky and paint: the three colours of the flag
+export const WHITE = '#fbfaf6', STONE = '#d9d5ca', INK = '#141414' // limewash, stone, iron and text
+export const CLAY = '#c4622d', EARTH = '#a8482a' // roof tiles, pots and tree trunks
+export const MIST = '#7cc4a4', TEAL = '#3aa89c', DEEP = '#17564f' // hills and leaves
+export const DARKRED = '#8f1a1f', NAVY = '#142a66' // shade of red and blue, for the base of a painted wall
+
+/* ---------- parts of a Colombian house, in a 340 x 600 box that stands on its bottom edge ---------- */
+const each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
+
+// A hipped roof of clay tiles: strips that open out towards the eave, a ridge, and the beam that holds it.
+export const roof = (top, eave, beam = EARTH, inset = 44, n = 15) => {
+  const x0 = -8, x1 = 348, a = (i) => x0 + inset + (x1 - x0 - inset * 2) * i / n, b = (i) => x0 + (x1 - x0) * i / n, r = (x1 - x0) / n / 2
+  return rect(beam, 0, eave - 2, 340, 15) + each(12, (i) => rect(beam, 12 + i * 28, eave + 8, 9, 13, .5))
+    + each(n, (i) => `<path fill="${i % 2 ? CLAY : EARTH}" d="M${a(i).toFixed(1)} ${top}H${(a(i + 1) + .5).toFixed(1)}L${(b(i + 1) + .5).toFixed(1)} ${eave}a${r} ${r * .7} 0 0 1 ${-2 * r - .5} 0z"/>`)
+    + rect(EARTH, x0 + inset - 6, top - 7, x1 - x0 - inset * 2 + 12, 12)
 }
-export const rose = () => {
-  let out = `<path fill="none" stroke="${DEEP}" stroke-width="5" d="M322 600C300 540 338 480 322 420S334 320 318 262 262 226 196 232"/>`
-  const stem = [[312, 556], [326, 520], [318, 486], [328, 448], [316, 404], [330, 366], [322, 326], [330, 290], [308, 254], [284, 240], [252, 236], [222, 236], [196, 232]]
-  stem.forEach(([x, y], i) => { out += `<path fill="${i % 2 ? TEAL : DEEP}" transform="translate(${x} ${y}) rotate(${i % 2 ? 60 : -70}) scale(.36)" d="M0 0C-16 -14 -14 -40 0 -56C14 -40 16 -14 0 0z"/>` })
-  for (const i of [1, 3, 6, 8, 10, 12]) { const [x, y] = stem[i]; out += `<circle cx="${x}" cy="${y}" r="9" fill="#f3b8b8"/><circle cx="${x + 1}" cy="${y - 1}" r="4" fill="${RED}"/>` }
-  return out
-}
+export const wall = (color, top, base, height = 62) => rect(color, 6, top, 328, 600 - top) + rect(base, 6, 600 - height, 328, height)
+// Double doors with panels.
+export const door = (x, y, w, h, color, frame = WHITE) => rect(frame, x - 7, y - 7, w + 14, h + 7, .8) + rect(color, x, y, w, h, .8)
+  + [0, 1].map((k) => [0, 1].map((j) => `<path fill="none" stroke="${frame}" stroke-width="2.5" d="M${x + w * (.1 + k * .5)} ${y + h * (.08 + j * .46)}h${w * .3}v${h * .36}h${-w * .3}z"/>`).join('')).join('') + rect(INK, x + w / 2 - 1.2, y, 2.4, h, .2)
+// Clay pot with flowers, standing or hanging from the eave.
+export const flowers = (x, y, s, petal, heart = YELLOW) => `<g transform="translate(${x} ${y}) scale(${s})">${[[-19, -8], [0, -20], [19, -8], [-9, -2], [11, -1]].map(([a, b], i) => `<path fill="${i % 2 ? TEAL : DEEP}" transform="translate(${a} ${b}) rotate(${a * 3})" d="M0 9C-11 2 -9 -13 0 -20C9 -13 11 2 0 9z"/>`).join('')}${[[-17, -12], [1, -24], [18, -11], [-3, -6]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="6.500" fill="${petal}"/><circle cx="${a}" cy="${b}" r="2.4" fill="${heart}"/>`).join('')}<path fill="${CLAY}" d="M-17 2h34l-5 24h-24z"/><path fill="${EARTH}" d="M-19 0h38v7h-38z"/></g>`.replaceAll('6.500', '6.5')
+export const hanging = (x, eave, petal, heart) => `<path stroke="${INK}" stroke-width="1.6" fill="none" d="M${x} ${eave + 10}v16M${x} ${eave + 26}l-11 26M${x} ${eave + 26}l11 26"/>` + flowers(x, eave + 54, .62, petal, heart)
+// Wooden balcony: slab on brackets, turned rail and flowers on top.
+export const balcony = (y, h, color, x = 10, w = 320) => [0, 1, 2, 3].map((i) => poly(color, [[x + 18 + i * (w - 48) / 3, y + h], [x + 30 + i * (w - 48) / 3, y + h], [x + 30 + i * (w - 48) / 3, y + h + 20]], .5)).join('')
+  + `<g>${each(Math.round(w / 15), (i) => rect(color, x + 5 + i * (w - 14) / (Math.round(w / 15) - 1), y, 4.5, h, .4))}</g>` + rect(color, x - 2, y - 4, w + 4, 8, .8) + rect(color, x - 6, y + h - 3, w + 12, 11, .8)
 export const surround = (c, y, over = 14) => rect(c, 35 - over, y - over, 270 + over * 2, 210 + over * 2) + rect(c, 35 - over - 8, y + 210 + over - 4, 270 + over * 2 + 16, 12)
+export const fern = (x, y, s, c) => [-62, -34, -8, 18, 46, 68].map((r) => `<path fill="${c}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C-9 -14 -8 -36 0 -52C8 -36 9 -14 0 0z"/>`).join('')
+// Upper floor with three doors that open on to a balcony.
+export const upper = (color, frame, petal, heart) => [30, 134, 238].map((x) => door(x, 112, 72, 128, color, frame)).join('') + balcony(184, 52, color) + [118, 222].map((x) => flowers(x, 162, .74, petal, heart)).join('')
 
+/* Every house is limewash with one paint, or one paint with white trim, always under clay. */
 export const HOUSES = [
-  { name: 'Ventanilla Social', scene: 'ventanilla', design: 'butterfly', bars: MINT, glass: '#2a0c0e', y: 246, art: () =>
-    rect(RED, 6, 150, 328, 450) + poly(RED, [[6, 152], [170, 62], [334, 152]]) + `<g transform="rotate(-28.7 170 52)">${tiles(-24, 44, 196, 13)}</g><g transform="rotate(28.7 170 52)">${tiles(168, 44, 196, 13)}</g>`
-    + `<circle cx="170" cy="150" r="25" fill="${WHITE}"/><circle cx="170" cy="150" r="16" fill="${DARKRED}"/>` + surround(WHITE, 246) + rect(DARKRED, 6, 542, 328, 58) + fern(48, 604, 1, DEEP) + fern(292, 604, .8, TEAL) },
-  { name: 'Senselife', scene: 'senselife', design: 'lyre', bars: INK, glass: '#a9d8d1', y: 226, art: () =>
-    rect(WHITE, 4, 118, 332, 482) + rect(WHITE, 50, 92, 240, 40) + rect(WHITE, 112, 68, 116, 40) + rect(TEAL, 0, 128, 340, 12) + rect(TEAL, 118, 78, 104, 9) + [0, 1, 2].map((i) => rect(TEAL, 148 + i * 16, 98, 8, 22)).join('')
-    + surround(TEAL, 226) + rect(TEAL, 4, 526, 332, 74) + rect(DEEP, 4, 526, 332, 9) + fern(170, 604, .9, DEEP) },
-  { name: 'Aquanova', scene: 'aquanova', design: 'garden', bars: MINT, glass: '#0c2f2b', y: 256, art: () =>
-    rect(RED, 244, 60, 34, 90) + rect(DARKRED, 238, 54, 46, 12) + rect(BRICK, 6, 206, 328, 394) + bricks() + poly(WHITE, [[6, 208], [110, 44], [214, 208]]) + poly(INK, [[-4, 212], [104, 38], [118, 38], [226, 212], [210, 212], [111, 56], [12, 212]])
-    + rect(INK, 106, 70, 8, 138) + rect(INK, 58, 140, 104, 8) + poly(INK, [[62, 206], [106, 146], [112, 152], [72, 206]]) + poly(INK, [[158, 206], [114, 146], [108, 152], [148, 206]]) + tiles(212, 184, 126, 8, 26)
-    + surround(WHITE, 256) + rect(DEEP, 6, 552, 328, 48) + fern(36, 604, .9, TEAL) + fern(306, 604, 1, TEAL) + rose() },
-  { name: 'PosYa!', scene: 'posya', design: 'panels', bars: '#ffd84d', glass: '#17302d', y: 236, art: () =>
-    rect(INK, 6, 132, 328, 468) + rect(GREY, -4, 112, 348, 24) + rect(RED, 6, 136, 328, 34) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => rect(INK, 20 + i * 40, 142, 20, 20, .8)).join('')
-    + surround(GREY, 236) + rect(GREY, 6, 536, 328, 64) + [0, 1, 2, 3, 4, 5].map((i) => rect(i % 2 ? RED : TEAL, 14 + i * 54, 546, 44, 44)).join('') },
+  { name: 'Ventanilla Social', scene: 'ventanilla', design: 'butterfly', bars: WHITE, glass: '#2a0c0e', y: 268, top: 186, art: () =>
+    wall(RED, 186, DARKRED) + surround(WHITE, 268) + roof(96, 192) + fern(40, 604, .9, DEEP) + fern(298, 604, .7, TEAL) },
+  { name: 'Senselife', scene: 'senselife', design: 'lyre', bars: INK, glass: '#b9c6e6', y: 296, top: 84, art: () =>
+    wall(WHITE, 84, BLUE, 52) + upper(BLUE, STONE, RED) + surround(BLUE, 296) + roof(16, 88, BLUE) },
+  { name: 'Aquanova', scene: 'aquanova', design: 'garden', bars: WHITE, glass: '#0c2f2b', y: 286, top: 176, art: () =>
+    wall(WHITE, 176, DEEP) + surround(DEEP, 286) + roof(84, 180, DEEP) + [44, 128, 212, 296].map((x, i) => hanging(x, 180, i % 2 ? YELLOW : RED, i % 2 ? RED : YELLOW)).join('') },
+  { name: 'PosYa!', scene: 'posya', design: 'panels', bars: INK, glass: '#5a1215', y: 296, top: 84, art: () =>
+    wall(YELLOW, 84, RED, 52) + upper(RED, WHITE, WHITE, RED) + surround(WHITE, 296) + roof(16, 88, RED) },
 ]
 
 export function hang(win, design, version, grow) {

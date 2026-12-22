@@ -1,6 +1,6 @@
 /* Shared: brand tokens, paper houses and windows that open. */
 @font-face { font-family: Rethink; src: url(rethink.woff2); font-weight: 400 800; }
-:root { --ink: #141414; --crimson: #c52929; --teal: #3aa89c; --deep: #17564f; --yellow: #ffd84d; --white: #fbfaf6; }
+:root { --ink: #141414; --crimson: #c52929; --teal: #3aa89c; --deep: #17564f; --yellow: #ffd84d; --white: #fbfaf6; --blue: #1f3f94; --stone: #d9d5ca; --clay: #c4622d; }
 .house { position: relative; flex: none; height: min(100%, 24.4vw * 600 / 340, 660px); aspect-ratio: 340 / 600; margin: 0 -1px; container-type: size; filter: drop-shadow(0 1px 3px #0006); }
 .house:nth-child(even) { z-index: 1; }
 .house > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -21,6 +21,6 @@
 .open .leaf.l { transform: rotateY(-108deg); } .open .leaf.r { transform: rotateY(108deg); }
 .open .glass { opacity: 0; }
 .window:hover .glass { opacity: .7; } .window.open:hover .glass { opacity: 0; }
-.plate { position: absolute; left: 50%; top: calc(var(--top) + 39.2%); translate: -50%; white-space: nowrap; background: #1f3f94; color: #fff; border: 2px solid #fff; border-radius: 3px; padding: 1.2cqh 3.4cqw; font-size: max(14px, 5.2cqw); line-height: 1.1; font-weight: 700; box-shadow: 0 1px 3px #0006; pointer-events: none; }
+.plate { position: absolute; left: 50%; top: calc(var(--top) + 39.2%); translate: -50%; white-space: nowrap; background: var(--blue); color: #fff; border: 2px solid #fff; border-radius: 3px; padding: 1.2cqh 3.4cqw; font-size: max(14px, 5.2cqw); line-height: 1.1; font-weight: 700; box-shadow: 0 1px 3px #0006; pointer-events: none; }
 
 .leaf path.dim { opacity: .28; } .leaf path.lit { stroke: var(--lit, var(--yellow)); } .leaf path.lit[data-piece=spear] { fill: var(--lit, var(--yellow)); }
