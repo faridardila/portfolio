@@ -332,13 +332,14 @@ function render() {
   land()
 }
 // Big paper letters say welcome while the name turns into the street behind them: they jump in one by one, stay, and fly off.
+// On the way back to the name they keep quiet.
 const sign = $('#bienvenida')
-const TINTS = [RED, INK, BLUE, RED, INK, BLUE]
-sign.innerHTML = `<span class="sr"><span></span> Bogotá</span><span class="saludo" aria-hidden="true"></span><span class="letras" aria-hidden="true">${[...'Bogotá'].map((c, i) => `<b style="color:${TINTS[i]}">${c}</b>`).join('')}</span>`
+sign.innerHTML = `<span class="sr"><span></span> Bogotá</span><span class="saludo" aria-hidden="true"></span><span class="letras" aria-hidden="true">${[...'BOGOTÁ'].map((c) => `<b data-c="${c}">${c}</b>`).join('')}</span>`
 const flakes = [sign.querySelector('.saludo'), ...sign.querySelectorAll('b')]
 function welcome(p) {
   sign.style.visibility = p > .2 && p < .93 ? 'visible' : 'hidden'
-  if (p <= .2 || p >= .93) return
+  if (p <= .2 || p >= .93) { sign.style.opacity = p >= .93 ? 0 : 1; return }
+  sign.style.opacity = (riding || heading) < 0 ? 0 : 1
   flakes.forEach((el, i) => {
     const come = pop(clamp((p - .21 - i * .018) / .12)), go = clamp((p - .78 - i * .008) / .09) ** 2, tilt = i ? [-4, 3, -2, 4, -3, 3][i - 1] : -2
     el.style.transform = `translateY(${((1 - come) * H * .3 - go * H * 1.05).toFixed(1)}px) rotate(${(tilt + (1 - come) * 25 - go * tilt * 5).toFixed(2)}deg) scale(${Math.max(0, come).toFixed(3)})`
