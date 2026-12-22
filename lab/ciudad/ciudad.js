@@ -1,6 +1,7 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
 import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, plaque, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
+import { closed, opened } from './back.js'
 import { CONTACT } from './contact.js'
 import { JOBS } from './jobs.js'
 import { TEXTS } from './texts.js'
@@ -23,7 +24,8 @@ const ART = {
   taller: () => wall(BLUE, 176, NAVY) + rect(WHITE, 84, 216, 172, 54) + `<circle cx="118" cy="243" r="16" fill="${RED}"/>` + rect(BLUE, 155, 228, 30, 30, .8) + poly(EARTH, [[222, 226], [240, 259], [204, 259]], .8)
     + rect(WHITE, 34, 288, 272, 312) + rect(INK, 48, 302, 244, 298) + bars('panels', 2, WHITE, INK, 62, 322, 216, 190) + rect(CLAY, 78, 540, 184, 16) + rect(CLAY, 96, 552, 14, 48) + rect(CLAY, 230, 552, 14, 48) + roof(84, 180, WHITE),
   idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, EARTH)
-    + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88),
+    + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88)
+    + rect(WHITE, 24, 474, 188, 100) + `<rect x="30" y="480" width="176" height="88" rx="3" fill="none" stroke="${INK}" stroke-width="2.5"/><text class="cambia" text-anchor="middle" font-family="Overpass" font-weight="700" font-size="34" fill="${INK}"><tspan x="118" y="518"></tspan><tspan x="118" y="555"></tspan></text>`, // the sign explains the windows
 }
 // Landmarks behind the roofs, drawn upwards from the street: a cathedral with two towers, and a clock tower.
 const windowArch = (x, y, w, h) => `<path fill="${INK}" d="M${x - w / 2} ${y}v${-h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${h - w / 2}z"/>`
@@ -217,7 +219,7 @@ function render() {
   const y = scrollY
   let p = clamp(y / morph)
   if (still.matches) p = p > .35 ? 1 : 0
-  if (p === 1 && settled) return stroll()
+  if (p === 1 && settled) { stroll(); return land() }
   settled = p === 1
   PIECES.forEach((q, i) => {
     const t = ease(clamp((p - .06 - q.at * .5) / .56)), a = from[i], b = to[i]
@@ -276,6 +278,13 @@ function render() {
 
   carryOn()
   stroll()
+  land()
+}
+function land() {
+  if (!aim || !settled) return
+  const a = aim.querySelector('a')
+  aim = null
+  a.focus({ preventScroll: true, focusVisible: true })
 }
 // Along the street, only the sheets move.
 function stroll() {
@@ -297,8 +306,22 @@ $('#menu').addEventListener('click', (e) => {
   const g = G.find((q) => q.id === e.target.dataset.id)
   if (!g) return
   e.preventDefault()
+  walkTo(g, e.detail === 0)
+})
+$('.bajar').addEventListener('click', (e) => walkTo(G[0], e.detail === 0, 0))
+$('.logo').addEventListener('click', (e) => { e.preventDefault(); stepBack(true); go(0) })
+// With a keyboard, walking to a street also moves the focus to its first house, as soon as the houses stand.
+let aim = null
+function walkTo(g, keyboard, x = (g.x0 + g.x1) / 2) {
   stepBack(true)
-  go(seat((g.x0 + g.x1) / 2))
+  aim = keyboard ? casas[all.indexOf(g.houses[0])] : null
+  go(seat(x))
+  render()
+}
+svg.addEventListener('focusin', (e) => { // the street follows the focus
+  if (!e.target.matches(':focus-visible') || close !== null) return
+  const { left, right } = e.target.getBoundingClientRect()
+  if (left < 0 || right > W) go(seat(all[casas.indexOf(e.target.closest('.casa'))].x + w / 2))
 })
 const street = $('#street'), backdrop = $('.fondo')
 let windows = [], group = G[0]
@@ -381,6 +404,7 @@ async function approach(g, i) {
   if (direct) { group = g; drawn(i).querySelector('a').focus({ preventScroll: true }); return enter(g.visits, i, opening(i)) }
   settleIn(g)
   close = i
+  opened(stepBack)
   near.hidden = false
   shot()
   center(i)
@@ -397,6 +421,7 @@ async function approach(g, i) {
 }
 async function stepBack(at_once) {
   if (close === null) return
+  closed(stepBack)
   const i = close
   near.classList.remove('lista')
   rest()
@@ -449,6 +474,8 @@ function speak(lang) {
     $('#menu').children[i].textContent = t.groups[i]
     postes[i].querySelector('.calle').textContent = t.groups[i].toLocaleUpperCase(lang)
   })
+  svg.querySelectorAll('.cambia tspan').forEach((el, i) => { el.textContent = t.sign[i] })
+  try { localStorage.setItem('idioma', lang) } catch { /* no storage here: it lasts until the page closes */ }
   CONTACT.name = t.groups[4]
   svg.querySelector('[data-key=contacto] a').setAttribute('aria-label', CONTACT.name)
   $('#cerca').setAttribute('aria-label', t.groups[G.indexOf(group)])
@@ -467,4 +494,6 @@ let queued = false
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render() }) } }, { passive: true })
 addEventListener('resize', () => { if (innerWidth !== W || $('#medida').clientHeight !== H) measure() }) // a phone's bars come and go: nothing to do then
 Promise.all(['700 19px Rethink', '700 36px Overpass'].map((f) => document.fonts.load(f))).then(measure)
-speak('en')
+let saved
+try { saved = localStorage.getItem('idioma') } catch { /* as above */ }
+speak(TEXTS[saved] ? saved : 'en')

@@ -9,6 +9,7 @@ a { color: inherit; }
 
 .bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px clamp(16px, 4vw, 56px); pointer-events: none; }
 .bar > * { pointer-events: auto; }
+.logo { display: grid; place-items: center start; min-width: 44px; min-height: 44px; }
 .bar img { display: block; height: 34px; width: auto; }
 #menu { margin-left: auto; display: flex; gap: clamp(14px, 2vw, 30px); }
 #menu a { font-weight: 700; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -30,7 +31,13 @@ a { color: inherit; }
 #intro { position: absolute; left: clamp(18px, 4vw, 60px); right: clamp(18px, 4vw, 60px); bottom: calc(var(--barras) + clamp(20px, 4.5svh, 44px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px clamp(32px, 5vw, 90px); align-items: start; font-size: clamp(17px, 1.35vw, 21px); text-wrap: pretty; }
 #intro > div { max-width: 34em; } #intro b { font-weight: 800; }
 .oficio { font-size: clamp(29px, 3.7vw, 58px); font-weight: 800; letter-spacing: -.035em; line-height: 1.04; text-wrap: balance; }
-.cv { margin-top: 22px; background: var(--ink); color: var(--white); } .cv:hover { background: var(--deep); border-color: var(--deep); }
+.pasos { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 22px; }
+.cv { background: var(--ink); color: var(--white); } .cv:hover { background: var(--deep); border-color: var(--deep); }
+/* Next to the CV: the way down, with an arrow that nods. */
+.bajar { display: inline-flex; align-items: center; min-height: 48px; font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.bajar::after { content: ''; width: 13px; height: 17px; margin-left: 10px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 17'%3E%3Cpath d='M6.5 0v15M1 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; animation: baja 1.6s ease-in-out infinite; }
+@keyframes baja { 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .bajar::after { animation: none; } }
 /* A diagonal arrow on every button that opens another tab. */
 .boton[target=_blank]::after { content: ''; width: 13px; height: 13px; margin-left: 11px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M1.5 11.5L11 2M3.5 1.5h8v8' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .2s; }
 .boton[target=_blank]:hover::after { transform: translate(2px, -2px); }

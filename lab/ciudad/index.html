@@ -4,13 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farid Ardila, UI/UX designer and developer</title>
+<meta name="description" content="Farid Ardila is a UI/UX designer and developer from Bogotá. Walk down the street and open the houses to see projects, experience and wins.">
+<meta name="theme-color" content="#ffd84d">
+<link rel="icon" href="icon.png">
+<!-- Preview when the link is shared. The picture needs its full address, so it shows once the page is live. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Farid Ardila, UI/UX designer and developer">
+<meta property="og:description" content="My name turns into a street in Bogotá. Open the houses to see my projects, experience and wins.">
+<meta property="og:image" content="https://faridardila.github.io/portfolio/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name Farid in paper letters above a street of paper houses in Bogotá">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../rejas/street.css">
 <link rel="stylesheet" href="ciudad.css">
 <link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="case.css">
 </head>
 <body>
 <header class="bar">
-  <a href="#"><img src="../img/logo.png" alt="Farid Ardila"></a>
+  <a class="logo" href="#"><img src="../img/logo.png" alt="Farid Ardila"></a>
   <nav id="menu"></nav>
   <select id="idioma"></select>
 </header>
@@ -22,7 +35,7 @@
       <div id="intro">
         <p class="oficio" data-text="role"></p>
         <div><p data-text="intro"></p>
-        <a class="boton cv" data-text="cv" href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener" aria-describedby="pestana"></a></div>
+        <div class="pasos"><a class="boton cv" data-text="cv" href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener" aria-describedby="pestana"></a><button class="bajar" type="button" data-text="down"></button></div></div>
       </div>
       <span id="pestana" hidden data-text="tab"></span>
       <div id="llegada"><p class="titulo" data-text="street"></p><p data-text="closer"></p></div>

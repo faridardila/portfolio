@@ -1,12 +1,14 @@
 // The room behind a window: it grows until it fills the screen, its bars open, and a project, a job or a win is behind them.
 import { BLUE, DARKRED, DEEP, EARTH, INK, NAVY, RED, WHITE, YELLOW, shut } from '../rejas/houses.js'
 import { govNew, govOld } from '../gov.js'
+import { closed, opened } from './back.js'
+import { openCase } from './case.js'
 import { card } from './contact.js'
 import { TEXTS } from './texts.js'
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const LOOK = { // wall, base of the wall, window frame, text
-  ventanilla: { wall: RED, base: DARKRED, frame: WHITE, ink: WHITE, link: 'https://faridardila.github.io/portfolio/#case/ventanilla-social' },
+  ventanilla: { wall: RED, base: DARKRED, frame: WHITE, ink: WHITE },
   senselife: { wall: WHITE, base: BLUE, frame: BLUE, ink: INK, link: 'https://github.com/10scar/sistemas-de-informacion-senselife', built: 'FastAPI, WebSockets, PostgreSQL' },
   aquanova: { wall: WHITE, base: DEEP, frame: DEEP, ink: INK, open: DEEP, link: 'https://github.com/cristoferOrdonez/Aquanova-FrontEnd', built: 'React, Node.js, GIS' },
   posya: { wall: YELLOW, base: RED, frame: WHITE, ink: INK, link: 'https://github.com/YonyChaparro/JavaLi', built: 'React, Electron, SQLite' },
@@ -50,9 +52,9 @@ function fill(i) {
   else $('.scene').innerHTML = `<img src="${h.picture ?? `${h.scene}.webp`}" alt="${story?.scene ?? h.name}" class="${h.scene}">`
   const onwards = `<button class="siguiente" type="button">${t.next}: <span lang="${next.lang ?? 'es'}" translate="no">${next.name}</span></button>`
   $('.ficha').innerHTML = `<h2 lang="${h.lang ?? 'es'}" translate="no">${h.name}</h2>` + (story ? `<p class="cargo">${story.role}</p><p class="nota">${story.when}<br>${story.where}</p>
-    <ul>${story.did.map((d) => `<li>${d}</li>`).join('')}</ul><div class="acciones">${onwards}</div>` : `<p>${t.about[h.scene]}</p>
+    <ul>${story.did.map((d) => `<li>${d}</li>`).join('')}</ul><div class="acciones">${onwards}</div>` : `<p class="cargo">${t.roles[h.scene]}</p><p>${t.about[h.scene]}</p>
     ${first ? `<dl>${t.facts.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="nota">${t.note}</p>` : `<p class="nota">${t.built} ${look.built}</p>`}
-    <div class="acciones"><a class="boton" href="${look.link}" target="_blank" rel="noopener" aria-describedby="pestana">${first ? t.read : t.code}</a>${onwards}</div>`)
+    <div class="acciones">${first ? `<button class="boton estudio" type="button">${t.read}</button>` : `<a class="boton" href="${look.link}" target="_blank" rel="noopener" aria-describedby="pestana">${t.code}</a>`}${onwards}</div>`)
 }
 function portal(old) {
   const t = TEXTS[document.documentElement.lang].room
@@ -85,6 +87,7 @@ export async function enter(houses, i, origin) {
   room.classList.remove('lista')
   win.classList.remove('open')
   room.showModal()
+  opened(leave)
   room.scrollTop = 0
   document.documentElement.classList.add('adentro')
   await travel(false)
@@ -96,6 +99,7 @@ export async function enter(houses, i, origin) {
 }
 async function leave() {
   if (room.classList.contains('saliendo')) return
+  closed(leave)
   turn++
   settle()
   room.classList.add('saliendo')
@@ -144,6 +148,7 @@ export function setUpRoom(origins, onLeave) {
     const b = e.target.closest('button')
     if (!b) return
     if (b.classList.contains('cerrar')) leave()
+    else if (b.classList.contains('estudio')) openCase()
     else if (b.classList.contains('siguiente')) walkOn(origins)
     else if (b.dataset.copy) copy(b)
     else portal(Boolean(b.dataset.old))
