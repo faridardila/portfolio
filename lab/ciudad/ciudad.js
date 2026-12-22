@@ -122,6 +122,7 @@ svg.innerHTML = `<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><patt
   <g id="cuerda"><path fill="none" stroke="${INK}" stroke-width="2.5"/>${['../letter/photo-1.jpg', '../letter/photo-2.jpg'].map((f) => `<g class="foto papel"><rect x="-31" width="62" height="70" fill="#fff"/><image href="${f}" x="-26" y="5" width="52" height="50" preserveAspectRatio="xMidYMid slice"/><rect x="-3" y="-7" width="6" height="14" fill="${RED}"/></g>`).join('')}</g>
   <g id="postes">${signs}</g>`
 const polys = PIECES.map((_, i) => svg.querySelector(`[data-piece="${i}"]`))
+polys[PIECES.findIndex((q) => q.to === 'sun')].classList.add('sol')
 const casas = [...svg.querySelectorAll('.casa')], arboles = [...svg.querySelectorAll('.arbol')], postes = [...svg.querySelectorAll('.poste')], hitos = [...svg.querySelectorAll('.hito')], fotos = [...svg.querySelectorAll('.foto')]
 
 /* ---------- layout ---------- */
@@ -191,13 +192,14 @@ function measure() {
     el.querySelector('.filo').setAttribute('width', text + 66)
     el.querySelector('.flecha').setAttribute('transform', `translate(${text + 44} 30) rotate(45)`)
   })
-  for (const el of svg.querySelectorAll('#anden rect')) for (const [k, v] of Object.entries({ x: 0, y: ground, width: W + 80, height: H - ground })) el.setAttribute(k, v)
+  for (const el of svg.querySelectorAll('#anden rect')) for (const [k, v] of Object.entries({ x: -W * 2, y: ground, width: W * 5, height: H })) el.setAttribute(k, v)
   svg.querySelector('#anden rect').setAttribute('height', 13)
   const L = G[3], a = [L.x1 - 6 * s, ground - 420 * s], b = [G[4].x0 - POST * w, ground - 330 * s]
   // The photos of the wins hang between their house and the next lamp post.
   svg.querySelector('#cuerda > path').setAttribute('d', `M${a}Q${(a[0] + b[0]) / 2} ${Math.max(a[1], b[1]) + 34 * s} ${b}`)
   plan.fotos = [.3, .72].map((t) => [a[0] + (b[0] - a[0]) * t, (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * (Math.max(a[1], b[1]) + 34 * s) + t * t * b[1]])
   render()
+  follow()
 }
 
 /* ---------- one frame, from how far the page has scrolled ---------- */
@@ -228,7 +230,8 @@ function render() {
   svg.querySelector('#retrato').style.display = bow === 1 ? 'none' : ''
 
   // Only what is on screen gets drawn.
-  const seen = (x, reach) => x + reach > 0 && x - reach < W
+  // Up close, the camera also shows what stands outside the screen.
+  const beyond = close === null ? 0 : W * 2, seen = (x, reach) => x + reach > -beyond && x - reach < W + beyond
   const grown = new Set(['ventanilla', 'aquanova', 'posya', 'taller'])
   all.forEach((h, i) => {
     const el = casas[i], own = grown.has(h.key), t = own ? clamp((p - .84) / .07) : clamp((p - .74 - (i % 4) * .025) / .15)
@@ -268,7 +271,7 @@ function render() {
   $('#llegada').style.opacity = clamp((p - .88) / .1)
 
   // Which group is in the middle of the screen?
-  const here = p < .9 ? null : y > $('#paleta').offsetTop - H / 2 ? null : y > $('#proyectos').offsetTop - H / 2 ? 'proyectos' : G.reduce((best, g) => (Math.abs((g.x0 + g.x1) / 2 - walk - W / 2) < Math.abs((best.x0 + best.x1) / 2 - walk - W / 2) ? g : best)).id
+  const here = p < .9 ? null : G.reduce((best, g) => (Math.abs((g.x0 + g.x1) / 2 - walk - W / 2) < Math.abs((best.x0 + best.x1) / 2 - walk - W / 2) ? g : best)).id
   for (const a of $('#menu').children) a.dataset.id === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
 }
 
@@ -280,39 +283,108 @@ $('#menu').addEventListener('click', (e) => {
   const g = G.find((q) => q.id === e.target.dataset.id)
   if (!g) return
   e.preventDefault()
+  stepBack(true)
   go(seat((g.x0 + g.x1) / 2))
 })
 const street = $('#street')
 street.innerHTML = HOUSES.map(houseHTML).join('')
 const windows = [...street.querySelectorAll('.window')]
 windows.forEach((win, i) => hang(win, HOUSES[i].design, 0))
-street.addEventListener('click', (e) => { const win = e.target.closest('.window'); if (win) enter(+win.dataset.i, () => win.getBoundingClientRect()) })
-// Where the window of project i is on the drawn street.
-const onStreet = (i) => () => {
-  const h = HOUSES[i], x = (all[i].x + 35 * s) - clamp((scrollY - morph - H * .2) / (pan || 1)) * pan
-  return new DOMRect(x, $('#escena').getBoundingClientRect().y + ground + (h.y - 600) * s, 270 * s, 210 * s)
+/* ---------- the camera: it comes closer to the houses of the first street ---------- */
+const near = $('#cerca')
+let close = null, moving = []
+// Where everything stands once the camera is close: k times bigger, moved by (dx, dy).
+function shot() {
+  const wide = W > 820, soil = wide ? 54 : 48, top = wide ? 128 : 192
+  const k = Math.min((wide ? W * .215 : W * .78) / w, (H - soil - top) / plan.tall), hw = w * k
+  const pad = wide ? (W - hw * 4) / 2 + hw * .06 : (W - hw) / 2
+  near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil}px`)
+  const walk = clamp((scrollY - morph - H * .2) / (pan || 1)) * pan
+  return { k, x: pad - street.scrollLeft - k * (G[0].x0 - walk), y: H - soil - k * ground }
 }
-const below = () => scrollY > $('#proyectos').offsetTop - H / 2
-setUpRoom((i) => (below() ? () => windows[i].getBoundingClientRect() : onStreet(i)))
+const frame = ({ k, x, y }) => `translate(${x}px, ${y}px) scale(${k})`
+const follow = () => { if (close === null) return; carryOn(); svg.style.transform = frame(shot()) }
+// The mountains and the road end just outside the screen. Up close, these carry them on, on both sides.
+const sides = ['farHill', 'nearHill', 'road'].map((to) => {
+  const i = PIECES.findIndex((q) => q.to === to), el = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  el.setAttribute('fill', PIECES[i].end || PIECES[i].color)
+  polys[i].after(el)
+  return [i, el]
+})
+function carryOn() {
+  for (const [i, el] of sides) {
+    if (PIECES[i].to === 'road') { el.setAttribute('d', close === null ? '' : `M${-W * 2} ${ground + 5}H${W * 3}V${H * 2}H${-W * 2}Z`); continue }
+    const pts = to[i], x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]))
+    const edge = (x) => Math.min(...pts.filter((q) => Math.abs(q[0] - x) < 1).map((q) => q[1]))
+    const side = (x, d) => { const y = edge(x), h = H * .07; return `M${x - d * 14} ${ground + 6}V${y}H${x}C${x + d * W * .3} ${y} ${x + d * W * .3} ${y + h} ${x + d * W * .6} ${y + h}S${x + d * W} ${y} ${x + d * W * 2} ${y}V${ground + 6}Z` }
+    el.setAttribute('d', close === null ? '' : side(x0, -1) + side(x1, 1) + `M${x0} ${ground + 6}v-16H${x1}v16Z`)
+  }
+}
+// The drawing and the houses on top of it share the same movement, so they look like one picture.
+async function zoom(back) {
+  const c = shot(), how = { duration: 760, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'both', direction: back ? 'reverse' : 'normal' }
+  if (still.matches) return
+  moving = [
+    svg.animate([{ transform: 'translate(0px, 0px) scale(1)' }, { transform: frame(c) }], how),
+    street.animate([{ transform: `translate(${-c.x / c.k}px, ${-c.y / c.k}px) scale(${1 / c.k})` }, { transform: 'translate(0px, 0px) scale(1)' }], how),
+  ]
+  await Promise.all(moving.map((m) => m.finished)).catch(() => {})
+}
+const rest = () => { for (const m of moving) m.cancel(); moving = [] }
+const center = (i) => { const h = windows[i].parentElement; street.scrollLeft = h.offsetLeft + h.offsetWidth / 2 - W / 2 }
+async function approach(i) {
+  if (close !== null) return
+  close = i
+  near.hidden = false
+  shot()
+  center(i)
+  document.documentElement.classList.add('cerca')
+  svg.inert = true
+  render()
+  carryOn()
+  await zoom(false)
+  if (close === null) return
+  follow()
+  rest()
+  near.classList.add('lista')
+  windows[i].focus({ preventScroll: true })
+}
+async function stepBack(at_once) {
+  if (close === null) return
+  const i = close
+  near.classList.remove('lista')
+  rest()
+  if (!at_once) await zoom(true)
+  close = null
+  svg.style.transform = ''
+  render()
+  carryOn()
+  rest()
+  near.hidden = true
+  svg.inert = false
+  document.documentElement.classList.remove('cerca')
+  casas[i].querySelector('a').focus({ preventScroll: true })
+}
+street.addEventListener('scroll', follow, { passive: true })
+near.addEventListener('click', (e) => {
+  if (!near.classList.contains('lista')) return
+  const house = e.target.closest('.house')
+  if (!house) return stepBack()
+  close = windows.indexOf(house.querySelector('.window'))
+  enter(close, () => windows[close].getBoundingClientRect())
+})
+// Scrolling on up or down goes back to the street, so nobody gets stuck here.
+near.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 30 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && near.classList.contains('lista')) stepBack() }, { passive: true })
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && near.classList.contains('lista') && !$('#cuarto').open) stepBack() })
+setUpRoom((i) => { close = i; center(i); follow(); return () => windows[i].getBoundingClientRect() })
+
 svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')
   if (!a) return
   e.preventDefault()
   if (a.dataset.lang) return speak(a.dataset.lang)
-  const i = HOUSES.findIndex((h) => `#casa-${h.scene}` === a.getAttribute('href'))
-  enter(i, onStreet(i))
+  approach(HOUSES.findIndex((h) => `#casa-${h.scene}` === a.getAttribute('href')))
 })
-
-/* ---------- the palette, for review ---------- */
-const JOBS = [
-  ['Cielo y pintura', 'Los tres colores de la bandera. El amarillo es el fondo, el rojo y el azul pintan puertas, zócalos y muros.', { Amarillo: YELLOW, Rojo: RED, Azul: BLUE }],
-  ['Cal y piedra', 'Los muros blancos y los andenes. Dejan descansar la vista entre los colores fuertes.', { Cal: WHITE, Piedra: STONE }],
-  ['Barro', 'Todos los techos, las materas y los troncos. Es lo que une a las casas.', { Teja: CLAY, Tierra: EARTH }],
-  ['Monte', 'Los cerros y las hojas. El verde oscuro también pinta algunas casas.', { Niebla: MIST, Cerro: TEAL, Bosque: DEEP }],
-  ['Hierro', 'El texto, los postes y las rejas.', { Tinta: INK }],
-  ['Señales', 'Solo para los letreros de las calles.', { Señal: SIGN }],
-]
-$('#paleta').insertAdjacentHTML('beforeend', JOBS.map(([name, job, colors]) => `<div class="grupo"><h3>${name}</h3><p>${job}</p><ul>${Object.entries(colors).map(([n, c]) => `<li><span style="background:${c}"></span><b>${n}</b>${c}</li>`).join('')}</ul></div>`).join(''))
 
 /* ---------- languages ---------- */
 function speak(lang) {
@@ -323,7 +395,7 @@ function speak(lang) {
     $('#menu').children[i].textContent = t.groups[i]
     postes[i].querySelector('.calle').textContent = t.groups[i].toLocaleUpperCase(lang)
   })
-  $('#titulo-proyectos').textContent = t.groups[0]
+  $('#cerca').setAttribute('aria-label', t.groups[0])
   $('#menu').setAttribute('aria-label', t.menu)
   $('#idioma').setAttribute('aria-label', t.choose)
   $('#idioma').value = lang

@@ -58,4 +58,4 @@
   .cambio:empty { height: 20px; }
   .ficha dl div { grid-template-columns: 136px 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { #cuarto *, #proyectos .leaf { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #cuarto *, #cerca .leaf { transition: none; } }
