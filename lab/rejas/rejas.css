@@ -21,10 +21,14 @@ header p { margin-top: 10px; }
 .glass { position: absolute; inset: 0; background: var(--glass); opacity: .86; transition: opacity .5s; }
 .window::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 5px 8px #0007, inset 3px 0 5px #0004; pointer-events: none; }
 .leaf { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform .9s cubic-bezier(.5, 0, .2, 1); z-index: 1; }
-.leaf svg { position: absolute; top: 0; left: 0; width: 200%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 2px #0008); }
+.leaf svg { position: absolute; top: 0; left: 0; width: 200%; height: 100%; overflow: visible; filter: drop-shadow(0 1px .5px #0006) drop-shadow(var(--sx, 7px) var(--sy, 11px) 1.5px #0007); }
 .leaf.l { left: 0; transform-origin: left; } .leaf.r { right: 0; transform-origin: right; }
 .leaf.r svg { left: -100%; }
-.leaf path { fill: none; stroke: var(--bars); stroke-width: 5.5; stroke-linejoin: round; transition: stroke .2s, opacity .2s; }
+.leaf path { fill: none; stroke: var(--bars); stroke-width: 4.6; stroke-linejoin: round; transition: stroke .2s, opacity .2s; }
+.leaf [data-piece=frame] { stroke-width: 6; } .leaf [data-piece=curl], .leaf [data-piece=ring] { stroke-width: 3.8; }
+.leaf [data-piece=twist], #kit path[d][data-piece=twist] { stroke-width: 2.6; }
+.leaf [data-piece=collar], #kit path[data-piece=collar] { stroke-width: 9; }
+.leaf [data-piece=spear], #kit path[data-piece=spear] { fill: var(--bars, #fff); stroke-width: 2; }
 .open .leaf.l { transform: rotateY(-108deg); } .open .leaf.r { transform: rotateY(108deg); }
 .open .glass { opacity: 0; }
 .window:hover .glass { opacity: .7; } .window.open:hover .glass { opacity: 0; }
@@ -40,7 +44,7 @@ footer { position: relative; z-index: 3; background: #8d8b86; border-top: 9px so
 #forge { background: var(--ink); color: #fff; min-height: 48px; padding: 0 24px; clip-path: polygon(1% 5%, 98% 0, 100% 94%, 60% 98%, 0 100%); white-space: nowrap; }
 #forge:hover { background: var(--crimson); }
 #forge:focus-visible { outline-color: #fff; outline-offset: -6px; }
-.leaf path.dim { opacity: .28; } .leaf path.lit { stroke: var(--yellow); }
+.leaf path.dim { opacity: .28; } .leaf path.lit { stroke: var(--lit, var(--yellow)); } .leaf path.lit[data-piece=spear] { fill: var(--lit, var(--yellow)); }
 
 @media (max-width: 820px) {
   #street { justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding: 0 9vw; scrollbar-width: none; }
