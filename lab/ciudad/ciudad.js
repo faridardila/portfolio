@@ -1,13 +1,15 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
 import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, toggle, upper, wall } from '../rejas/houses.js'
+import { TEXTS } from './texts.js'
 const $ = (s) => document.querySelector(s)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 
 /* ---------- façades, drawn in a 340 x 600 box that stands on its bottom edge ---------- */
 const bars = (design, version, color, glass, x, y, w = 270, h = 210) => `<g transform="translate(${x} ${y}) scale(${w / 270} ${h / 210})"><path fill="${glass}" d="M0 0h270v210H0z"/><g fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round"><path d="M0 0h270v210H0zM135 0v210"/>${DESIGNS[design](rnd, version).map((p) => `<path d="${path(p)}"${p.piece === 'spear' ? ` fill="${color}"` : p.piece === 'collar' ? ' stroke-width="9"' : p.piece === 'twist' ? ' stroke-width="2.6"' : ''}/>`).join('')}</g></g>`
 const project = (h, version = 0) => h.art() + bars(h.design, version, h.bars, h.glass, 35, h.y)
-const greeting = (x, y, t, color, bg) => rect(EARTH, x - 7, y - 7, 98, 114) + rect(bg, x, y, 84, 100) + `<text x="${x + 42}" y="${y + 72}" text-anchor="middle" font-family="Rethink" font-weight="800" font-size="62" fill="${color}">${t === 'Ğ' ? 'G' : t}</text>` + (t === 'Ğ' ? `<path fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x + 31} ${y + 11}q11 15 22 0"/>` : '')
+// Each letter is a window that turns the page into its language.
+const greeting = (x, y, t, color, bg, lang) => `<a href="#" data-lang="${lang}" aria-label="${TEXTS[lang].lang}">` + rect(EARTH, x - 7, y - 7, 98, 114) + rect(bg, x, y, 84, 100) + `<text x="${x + 42}" y="${y + 72}" text-anchor="middle" font-family="Rethink" font-weight="800" font-size="62" fill="${color}">${t === 'Ğ' ? 'G' : t}</text>` + (t === 'Ğ' ? `<path fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x + 31} ${y + 11}q11 15 22 0"/>` : '') + '</a>'
 // A white road sign with black capitals names the house.
 const plaque = (y, w, t) => `<rect x="${170 - w / 2}" y="${y - 4}" width="${w}" height="40" rx="5" fill="${WHITE}"/><rect x="${173.5 - w / 2}" y="${y - .5}" width="${w - 7}" height="33" rx="3" fill="none" stroke="${INK}" stroke-width="2"/><text transform="translate(170 ${y + 26}) scale(.84 1)" text-anchor="middle" font-family="Overpass" font-weight="700" font-size="29" letter-spacing="1" fill="${INK}">${t.toUpperCase()}</text>`
 
@@ -15,8 +17,8 @@ const ART = {
   // The workshop: three basic shapes on the sign, a gate with bars, a bench.
   taller: () => wall(BLUE, 176, NAVY) + rect(WHITE, 84, 216, 172, 54) + `<circle cx="118" cy="243" r="16" fill="${RED}"/>` + rect(BLUE, 155, 228, 30, 30, .8) + poly(EARTH, [[222, 226], [240, 259], [204, 259]], .8)
     + rect(WHITE, 34, 288, 272, 312) + rect(INK, 48, 302, 244, 298) + bars('panels', 2, WHITE, INK, 62, 322, 216, 190) + rect(CLAY, 78, 540, 184, 16) + rect(CLAY, 96, 552, 14, 48) + rect(CLAY, 230, 552, 14, 48) + roof(84, 180, WHITE),
-  idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW) + greeting(128, 118, 'W', WHITE, BLUE) + greeting(228, 118, 'Ç', WHITE, RED) + balcony(236, 40, EARTH)
-    + greeting(28, 334, 'È', WHITE, DEEP) + greeting(128, 334, 'Ğ', INK, YELLOW) + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88),
+  idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, EARTH)
+    + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88),
   trabajo1: () => wall(WHITE, 84, DEEP, 44) + upper(DEEP, STONE, RED) + surround(DEEP, 318) + bars('lyre', 1, WHITE, '#0c2f2b', 35, 318) + plaque(262, 170, 'UIFCE') + roof(16, 88, DEEP),
   trabajo2: () => wall(RED, 160, DARKRED) + surround(WHITE, 284) + bars('garden', 0, INK, STONE, 35, 284) + plaque(212, 190, 'Cewas') + roof(74, 166, WHITE) + fern(290, 604, .9, TEAL),
   logros: () => wall(YELLOW, 84, BLUE, 52) + upper(BLUE, WHITE, RED) + surround(WHITE, 306) + bars('butterfly', 1, BLUE, '#dfe6f5', 35, 306) + roof(16, 88, BLUE)
@@ -34,11 +36,11 @@ const LANDMARKS = [
 ]
 const [ventanilla, senselife, aquanova, posya] = HOUSES
 const G = [
-  { id: 'proyectos', name: 'Proyectos', houses: [ventanilla, senselife, aquanova, posya].map((h) => ({ key: h.scene, name: h.name, art: () => project(h), href: `#casa-${h.scene}` })) },
-  { id: 'taller', name: 'Cómo trabajo', houses: [{ key: 'taller', art: ART.taller }, { key: 'idiomas', art: ART.idiomas }] },
-  { id: 'experiencia', name: 'Experiencia', houses: [{ key: 'trabajo1', art: ART.trabajo1 }, { key: 'trabajo2', art: ART.trabajo2 }] },
-  { id: 'logros', name: 'Logros', houses: [{ key: 'logros', art: ART.logros }] },
-  { id: 'contacto', name: 'Contacto', houses: [{ key: 'contacto', art: ART.contacto }] },
+  { id: 'proyectos', houses: [ventanilla, senselife, aquanova, posya].map((h) => ({ key: h.scene, name: h.name, art: () => project(h), href: `#casa-${h.scene}` })) },
+  { id: 'taller', houses: [{ key: 'taller', art: ART.taller }, { key: 'idiomas', art: ART.idiomas }] },
+  { id: 'experiencia', houses: [{ key: 'trabajo1', art: ART.trabajo1 }, { key: 'trabajo2', art: ART.trabajo2 }] },
+  { id: 'logros', houses: [{ key: 'logros', art: ART.logros }] },
+  { id: 'contacto', houses: [{ key: 'contacto', art: ART.contacto }] },
 ]
 const GAP = 1.1, EDGE = .5, POST = .2 // in house widths
 
@@ -99,7 +101,7 @@ const greenery = `${G.map(() => `<g class="arbol">${palm()}</g><g class="arbol">
 // A street lamp that also carries a green road sign: capitals, a white line inside the edge, an arrow to the houses.
 const signs = G.map((g, i) => `<g class="poste">${i === 1 ? '' : `<rect class="palo" fill="${INK}"/>`}<g class="farol papel"><circle r="7" fill="${INK}"/><path fill="none" stroke="${INK}" stroke-width="4" d="M0 22H-30V32"/><path fill="${INK}" d="M-40 32h20l5 12h-30z"/><path fill="${YELLOW}" d="M-43 44h26l-5 24h-16z"/><path fill="${INK}" d="M-39 68h18v5h-18z"/></g>
   <g class="senal papel"><rect class="lamina" height="60" rx="7" fill="${SIGN}"/><rect class="filo" x="4" y="4" height="52" rx="4" fill="none" stroke="${WHITE}" stroke-width="2.5"/>
-  <text class="calle" transform="translate(18 42.5) scale(.84 1)" fill="${WHITE}" font-family="Overpass" font-weight="700" font-size="36" letter-spacing="1.5">${g.name.toUpperCase()}</text><path class="flecha" fill="${WHITE}" d="M-15 -6H0V-15L16 0L0 15V6H-15z"/></g></g>`).join('')
+  <text class="calle" transform="translate(18 42.5) scale(.84 1)" fill="${WHITE}" font-family="Overpass" font-weight="700" font-size="36" letter-spacing="1.5"></text><path class="flecha" fill="${WHITE}" d="M-15 -6H0V-15L16 0L0 15V6H-15z"/></g></g>`).join('')
 // Monserrate: the white sanctuary on the hill, its bell tower and the trees around it.
 const MONSERRATE = (() => {
   const shape = (c, d) => `<path fill="${c}" d="${d}"/>`, arch = (x, y, w, h) => shape(INK, `M${x - w / 2} ${y}v${-h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${h - w / 2}z`)
@@ -270,7 +272,7 @@ function render() {
 }
 
 /* ---------- menu, houses that open below, keyboard ---------- */
-$('#menu').innerHTML = G.map((g) => `<a href="#${g.id}" data-id="${g.id}">${g.name}</a>`).join('')
+$('#menu').innerHTML = G.map((g) => `<a href="#${g.id}" data-id="${g.id}"></a>`).join('')
 const go = (top) => scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' })
 const seat = (x) => morph + H * .2 + Math.max(0, Math.min(pan, x - W / 2))
 $('#menu').addEventListener('click', (e) => {
@@ -288,6 +290,7 @@ svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')
   if (!a) return
   e.preventDefault()
+  if (a.dataset.lang) return speak(a.dataset.lang)
   const house = $(a.getAttribute('href')), win = house.querySelector('.window')
   $('#proyectos').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
   street.scrollTo({ left: house.offsetLeft - street.clientWidth * .1 })
@@ -306,8 +309,29 @@ const JOBS = [
 ]
 $('#paleta').insertAdjacentHTML('beforeend', JOBS.map(([name, job, colors]) => `<div class="grupo"><h3>${name}</h3><p>${job}</p><ul>${Object.entries(colors).map(([n, c]) => `<li><span style="background:${c}"></span><b>${n}</b>${c}</li>`).join('')}</ul></div>`).join(''))
 
+/* ---------- languages ---------- */
+function speak(lang) {
+  const t = TEXTS[lang]
+  document.documentElement.lang = lang
+  for (const el of document.querySelectorAll('[data-text]')) el.textContent = t[el.dataset.text]
+  G.forEach((g, i) => {
+    $('#menu').children[i].textContent = t.groups[i]
+    postes[i].querySelector('.calle').textContent = t.groups[i].toLocaleUpperCase(lang)
+  })
+  $('#titulo-proyectos').textContent = t.groups[0]
+  $('#menu').setAttribute('aria-label', t.menu)
+  $('#idioma').setAttribute('aria-label', t.choose)
+  $('#idioma').value = lang
+  svg.setAttribute('aria-label', t.drawing)
+  measure()
+  // Some letters live in a second font file, so measure again once it is here.
+  document.fonts.load('700 36px Overpass', t.groups.join('').toLocaleUpperCase(lang)).then(measure)
+}
+$('#idioma').innerHTML = Object.entries(TEXTS).map(([k, t]) => `<option value="${k}" lang="${k}">${t.lang}</option>`).join('')
+$('#idioma').addEventListener('change', (e) => speak(e.target.value))
+
 let queued = false
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render() }) } }, { passive: true })
 addEventListener('resize', measure)
 Promise.all(['700 19px Rethink', '700 36px Overpass'].map((f) => document.fonts.load(f))).then(measure)
-measure()
+speak('en')

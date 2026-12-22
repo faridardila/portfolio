@@ -1,34 +1,35 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>De mi nombre a la ciudad</title>
+<title>Farid Ardila, UI/UX designer and developer</title>
 <link rel="stylesheet" href="../rejas/street.css">
 <link rel="stylesheet" href="ciudad.css">
 </head>
 <body>
 <header class="bar">
-  <a href="#"><img src="../img/logo.png" alt="Farid Ardila, inicio"></a>
-  <nav id="menu" aria-label="Secciones"></nav>
+  <a href="#"><img src="../img/logo.png" alt="Farid Ardila"></a>
+  <nav id="menu"></nav>
+  <select id="idioma"></select>
 </header>
 <main>
   <section id="viaje">
     <div id="escena">
       <h1 class="sr">Farid Ardila</h1>
-      <svg id="lienzo" role="group" aria-label="El nombre Farid hecho con piezas de papel, que se convierten en una calle de Bogotá"></svg>
-      <div id="intro" lang="en">
-        <p>I'm a UI/UX designer and developer studying Systems &amp; Computing Engineering at Universidad Nacional de Colombia. I turn complex problems, from newborn health monitoring to water conservation, into clear, usable interfaces, and I build them myself. 2nd place worldwide at the 2024 Professionals Championship and 1st place at the <span class="junto">Innova-TIC</span> Hackathon.</p>
-        <a class="boton" href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener">Download CV</a>
+      <svg id="lienzo" role="group"></svg>
+      <div id="intro">
+        <p data-text="intro"></p>
+        <a class="boton" data-text="cv" href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener"></a>
       </div>
-      <p id="llegada">Esta es mi calle</p>
+      <p id="llegada" data-text="street"></p>
     </div>
   </section>
   <section id="proyectos" aria-labelledby="titulo-proyectos">
-    <div class="texto"><h2 id="titulo-proyectos">Proyectos</h2><p>Abre una ventana para ver qué hay detrás de sus rejas.</p></div>
+    <div class="texto"><h2 id="titulo-proyectos"></h2><p data-text="open"></p></div>
     <div id="street"></div>
   </section>
-  <section id="paleta" aria-labelledby="titulo-paleta">
+  <section id="paleta" lang="es" aria-labelledby="titulo-paleta">
     <h2 id="titulo-paleta">La paleta</h2>
   </section>
 </main>
