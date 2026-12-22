@@ -1,7 +1,8 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
-import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, toggle, upper, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, upper, wall } from '../rejas/houses.js'
 import { TEXTS } from './texts.js'
+import { enter, setUpRoom } from './room.js'
 const $ = (s) => document.querySelector(s)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -285,17 +286,21 @@ const street = $('#street')
 street.innerHTML = HOUSES.map(houseHTML).join('')
 const windows = [...street.querySelectorAll('.window')]
 windows.forEach((win, i) => hang(win, HOUSES[i].design, 0))
-street.addEventListener('click', (e) => { const win = e.target.closest('.window'); if (win) toggle(win) })
+street.addEventListener('click', (e) => { const win = e.target.closest('.window'); if (win) enter(+win.dataset.i, () => win.getBoundingClientRect()) })
+// Where the window of project i is on the drawn street.
+const onStreet = (i) => () => {
+  const h = HOUSES[i], x = (all[i].x + 35 * s) - clamp((scrollY - morph - H * .2) / (pan || 1)) * pan
+  return new DOMRect(x, $('#escena').getBoundingClientRect().y + ground + (h.y - 600) * s, 270 * s, 210 * s)
+}
+const below = () => scrollY > $('#proyectos').offsetTop - H / 2
+setUpRoom((i) => (below() ? () => windows[i].getBoundingClientRect() : onStreet(i)))
 svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')
   if (!a) return
   e.preventDefault()
   if (a.dataset.lang) return speak(a.dataset.lang)
-  const house = $(a.getAttribute('href')), win = house.querySelector('.window')
-  $('#proyectos').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
-  street.scrollTo({ left: house.offsetLeft - street.clientWidth * .1 })
-  win.focus({ preventScroll: true })
-  setTimeout(() => toggle(win, true), still.matches ? 0 : 900)
+  const i = HOUSES.findIndex((h) => `#casa-${h.scene}` === a.getAttribute('href'))
+  enter(i, onStreet(i))
 })
 
 /* ---------- the palette, for review ---------- */

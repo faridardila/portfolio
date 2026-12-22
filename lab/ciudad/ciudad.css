@@ -44,10 +44,10 @@ h2 { font-size: clamp(38px, 5vw, 72px); font-weight: 800; letter-spacing: -.04em
 .grupo b { display: block; font-weight: 700; }
 
 /* Flat paper: no shadows here, and closed windows stay solid. They open a crack when pointed at. */
-#proyectos .house, #proyectos .house > svg > *, #proyectos .leaf svg { filter: none; }
-#proyectos .window::after { content: none; }
-#proyectos .window:not(.open) .glass { opacity: 1; }
-#proyectos .window:not(.open):hover .leaf.l { transform: rotateY(-16deg); } #proyectos .window:not(.open):hover .leaf.r { transform: rotateY(16deg); }
+#proyectos .house, #proyectos .house > svg > *, .leaf svg { filter: none; }
+#proyectos .window::after, #cuarto .window::after { content: none; }
+#proyectos .glass, #cuarto .window:not(.open) .glass { opacity: 1; }
+#proyectos .window:hover .leaf.l { transform: rotateY(-16deg); } #proyectos .window:hover .leaf.r { transform: rotateY(16deg); }
 #proyectos .plate { background: var(--white); color: var(--ink); border: 2px solid var(--ink); outline: 3px solid var(--white); border-radius: 4px; box-shadow: none; font-family: Overpass, sans-serif; text-transform: uppercase; letter-spacing: .03em; padding: 1.4cqh 3.4cqw .8cqh; }
 
 @media (max-width: 820px) {

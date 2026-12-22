@@ -1,0 +1,122 @@
+// The room of a project: the window of a house grows until it fills the screen, its bars open, and the project is behind them.
+import { BLUE, DARKRED, DEEP, HOUSES, INK, RED, WHITE, YELLOW, hang } from '../rejas/houses.js'
+import { govNew, govOld } from '../gov.js'
+import { TEXTS } from './texts.js'
+
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+const LOOK = { // wall, base of the wall, window frame, text
+  ventanilla: { wall: RED, base: DARKRED, frame: WHITE, ink: WHITE, link: 'https://faridardila.github.io/portfolio/#case/ventanilla-social' },
+  senselife: { wall: WHITE, base: BLUE, frame: BLUE, ink: INK, link: 'https://github.com/10scar/sistemas-de-informacion-senselife', built: 'FastAPI, WebSockets, PostgreSQL' },
+  aquanova: { wall: WHITE, base: DEEP, frame: DEEP, ink: INK, open: DEEP, link: 'https://github.com/cristoferOrdonez/Aquanova-FrontEnd', built: 'React, Node.js, GIS' },
+  posya: { wall: YELLOW, base: RED, frame: WHITE, ink: INK, link: 'https://github.com/YonyChaparro/JavaLi', built: 'React, Electron, SQLite' },
+}
+const room = document.createElement('dialog')
+room.id = 'cuarto'
+room.innerHTML = `<div class="casa"><div class="pared"><div class="alero"></div><div class="zocalo"></div></div>
+  <button class="boton cerrar" type="button"></button>
+  <div class="contenido">
+    <div class="vista"><div class="marco"><div class="window" data-i="cuarto"><div class="scene"></div><span class="glass"></span><span class="leaf l"></span><span class="leaf r"></span></div></div><div class="cambio"></div></div>
+    <div class="ficha"></div>
+  </div></div>`
+document.body.append(room)
+const $ = (s) => room.querySelector(s)
+const win = $('.window'), wait = (ms) => new Promise((done) => setTimeout(done, still.matches ? 0 : ms))
+let now = 0, from = null, moves = [], turn = 0
+
+function fill(i) {
+  now = i
+  const h = HOUSES[i], look = LOOK[h.scene], t = TEXTS[document.documentElement.lang].room, next = HOUSES[(i + 1) % HOUSES.length]
+  for (const [k, v] of Object.entries({ wall: look.wall, base: look.base, frame: look.frame, ink: look.ink, white: look.wall, bars: h.bars, open: look.open ?? h.bars, glass: h.glass })) room.style.setProperty(`--${k}`, v)
+  room.setAttribute('aria-label', h.name)
+  hang(win, h.design, 0)
+  $('.cerrar').textContent = t.close
+  const first = h.scene === 'ventanilla'
+  $('.cambio').innerHTML = first ? `<button type="button" data-old="1" aria-pressed="false">${t.before}</button><button type="button" aria-pressed="true">${t.after}</button>` : ''
+  if (first) portal(false)
+  else $('.scene').innerHTML = `<img src="${h.scene}.webp" alt="${h.name}" class="${h.scene}">`
+  $('.ficha').innerHTML = `<h2 lang="es" translate="no">${h.name}</h2><p>${t.about[h.scene]}</p>
+    ${first ? `<dl>${t.facts.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="nota">${t.note}</p>` : `<p class="nota">${t.built} ${look.built}</p>`}
+    <div class="acciones"><a class="boton" href="${look.link}" target="_blank" rel="noopener">${first ? t.read : t.code}</a><button class="siguiente" type="button">${t.next}: <span lang="es" translate="no">${next.name}</span></button></div>`
+}
+function portal(old) {
+  const t = TEXTS[document.documentElement.lang].room
+  $('.scene').innerHTML = `<div class="gov${old ? ' old' : ''}" role="img" aria-label="${old ? t.old : t.now}">${old ? govOld : govNew}</div>`
+  for (const b of room.querySelectorAll('.cambio button')) b.setAttribute('aria-pressed', Boolean(b.dataset.old) === old)
+}
+
+// Move the frame between its place in the room and the small window it came from, with the wall spreading behind it.
+function travel(back) {
+  if (still.matches) return
+  const a = from(), b = win.getBoundingClientRect(), k = a.width / b.width, m = a.width * .11
+  const small = { transform: `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${k})` }, big = { transform: 'none' }
+  const { width: pw, height: ph } = $('.pared').getBoundingClientRect()
+  const shut = { clipPath: `inset(${a.y - m}px ${pw - a.x - a.width - m}px ${ph - a.y - a.height - m}px ${a.x - m}px)` }, full = { clipPath: 'inset(0px)' }
+  const how = { duration: back ? 480 : 720, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'both' }, way = (p, q) => (back ? [q, p] : [p, q])
+  // The frame turns around the corner of the opening, not of its border.
+  const marco = $('.marco'), edge = marco.getBoundingClientRect()
+  marco.style.transformOrigin = `${b.x - edge.x}px ${b.y - edge.y}px`
+  moves = [marco.animate(way(small, big), how), $('.pared').animate(way(shut, full), how)]
+  return Promise.all(moves.map((move) => move.finished)).catch(() => {}) // closed before it arrived
+}
+const settle = () => { for (const move of moves) move.cancel(); moves = [] }
+
+export async function enter(i, origin) {
+  if (room.open) return
+  const mine = ++turn
+  from = origin
+  fill(i)
+  room.classList.remove('lista')
+  win.classList.remove('open')
+  room.showModal()
+  room.scrollTop = 0
+  document.documentElement.classList.add('adentro')
+  await travel(false)
+  if (mine !== turn) return
+  settle()
+  win.classList.add('open')
+  await wait(350)
+  if (mine === turn) room.classList.add('lista')
+}
+async function leave() {
+  if (room.classList.contains('saliendo')) return
+  turn++
+  settle()
+  room.classList.add('saliendo')
+  room.classList.remove('lista')
+  win.classList.remove('open')
+  room.scrollTop = 0
+  await wait(420)
+  await travel(true)
+  room.close()
+  settle()
+  room.classList.remove('saliendo')
+  document.documentElement.classList.remove('adentro')
+}
+// Close the bars, change the house, open them again.
+async function walkOn(origins) {
+  const mine = ++turn, i = (now + 1) % HOUSES.length
+  room.classList.remove('lista')
+  win.classList.remove('open')
+  await wait(620)
+  if (mine !== turn) return
+  fill(i)
+  from = origins(i)
+  room.scrollTop = 0
+  await wait(260)
+  if (mine !== turn) return
+  win.classList.add('open')
+  await wait(300)
+  if (mine !== turn) return
+  room.classList.add('lista')
+  $('.siguiente').focus({ preventScroll: true })
+}
+export function setUpRoom(origins) {
+  room.addEventListener('cancel', (e) => { e.preventDefault(); leave() })
+  room.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    if (b.classList.contains('cerrar')) leave()
+    else if (b.classList.contains('siguiente')) walkOn(origins)
+    else portal(Boolean(b.dataset.old))
+  })
+}

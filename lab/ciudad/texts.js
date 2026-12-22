@@ -10,6 +10,7 @@ export const TEXTS = {
     drawing: "The name Farid made of paper pieces that turn into a street in Bogotá",
     intro: "I’m a UI/UX designer and developer studying Systems & Computing Engineering at Universidad Nacional de Colombia. I turn complex problems, from newborn health monitoring to water conservation, into clear, usable interfaces, and I build them myself. 2nd place worldwide at the 2024 Professionals Championship and 1st place at the Innova-TIC Hackathon.",
     cv: "Download CV",
+    room: {"close": "Close", "next": "Next house", "before": "Before", "after": "After", "read": "Read case study", "code": "View on GitHub", "built": "Built with", "note": "Academic project, November 2026", "facts": [["23", "usability issues found"], ["11 → 3", "homepage sections"], ["2.2 → 14.8:1", "menu contrast"]], "old": "The portal before: crowded menu, low contrast and a pink login button", "now": "The redesigned portal: one clear button to look up your group", "about": {"ventanilla": "Rebuilding Colombia’s social welfare lookup to remove login walls, fix accessibility, and protect citizens from lookalike sites.", "senselife": "Real-time heart and respiratory rate monitoring for critically ill newborns.", "aquanova": "Digital twin platform for water conservation, with interactive maps and geospatial analytics.", "posya": "Point of sale for small Colombian businesses: sales, inventory and electronic invoicing."}},
   },
   es: {
     lang: "Español",
@@ -21,6 +22,7 @@ export const TEXTS = {
     drawing: "El nombre Farid hecho con piezas de papel que se convierten en una calle de Bogotá",
     intro: "Soy diseñador UI/UX y desarrollador, estudiante de Ingeniería de Sistemas y Computación en la Universidad Nacional de Colombia. Convierto problemas complejos, desde el monitoreo de recién nacidos hasta la conservación del agua, en interfaces claras y fáciles de usar, y las construyo yo mismo. 2.º lugar mundial en el Professionals Championship 2024 y 1.er lugar en el Hackathon Innova-TIC.",
     cv: "Descargar CV",
+    room: {"close": "Cerrar", "next": "Siguiente casa", "before": "Antes", "after": "Después", "read": "Ver caso de estudio", "code": "Ver en GitHub", "built": "Hecho con", "note": "Proyecto académico, noviembre de 2026", "facts": [["23", "problemas de usabilidad encontrados"], ["11 → 3", "secciones en la portada"], ["2,2 → 14,8:1", "contraste del menú"]], "old": "El portal antes: menú recargado, poco contraste y un botón rosado para ingresar", "now": "El portal rediseñado: un solo botón claro para consultar el grupo", "about": {"ventanilla": "Rediseño del portal del DNP para consultar el RUI sin iniciar sesión, mejorar la accesibilidad y evitar sitios falsos.", "senselife": "Monitoreo en tiempo real de frecuencia cardíaca y respiratoria para recién nacidos críticos.", "aquanova": "Gemelo digital para la conservación del agua, con mapas interactivos y analítica geoespacial.", "posya": "Punto de venta para pequeños negocios colombianos: ventas, inventario y facturación electrónica."}},
   },
   fr: {
     lang: "Français",
@@ -32,6 +34,7 @@ export const TEXTS = {
     drawing: "Le prénom Farid en morceaux de papier qui deviennent une rue de Bogotá",
     intro: "Je suis designer UI/UX et développeur, étudiant en ingénierie des systèmes et informatique à l’Universidad Nacional de Colombia. Je transforme des problèmes complexes, du suivi des nouveau-nés à la préservation de l’eau, en interfaces claires et faciles à utiliser, que je développe moi-même. 2e place mondiale au Professionals Championship 2024 et 1re place au Hackathon Innova-TIC.",
     cv: "Télécharger le CV",
+    room: {"close": "Fermer", "next": "Maison suivante", "before": "Avant", "after": "Après", "read": "Lire l’étude de cas", "code": "Voir sur GitHub", "built": "Réalisé avec", "note": "Projet universitaire, novembre 2026", "facts": [["23", "problèmes d’utilisabilité trouvés"], ["11 → 3", "sections sur la page d’accueil"], ["2,2 → 14,8:1", "contraste du menu"]], "old": "Le portail avant : menu chargé, faible contraste et bouton de connexion rose", "now": "Le portail repensé : un seul bouton clair pour consulter son groupe", "about": {"ventanilla": "Refonte du portail social colombien : consultation sans connexion, meilleure accessibilité et protection contre les faux sites.", "senselife": "Suivi en temps réel des fréquences cardiaque et respiratoire pour nouveau-nés critiques.", "aquanova": "Jumeau numérique pour la préservation de l’eau, avec cartes interactives et analyse géospatiale.", "posya": "Point de vente pour petits commerces colombiens : ventes, stock et facturation électronique."}},
   },
   it: {
     lang: "Italiano",
@@ -43,6 +46,7 @@ export const TEXTS = {
     drawing: "Il nome Farid fatto di pezzi di carta che diventano una via di Bogotá",
     intro: "Sono un UI/UX designer e sviluppatore e studio Ingegneria dei Sistemi e Informatica all’Universidad Nacional de Colombia. Trasformo problemi complessi, dal monitoraggio dei neonati alla tutela dell’acqua, in interfacce chiare e facili da usare, e le sviluppo io stesso. 2° posto mondiale al Professionals Championship 2024 e 1° posto all’Hackathon Innova-TIC.",
     cv: "Scarica il CV",
+    room: {"close": "Chiudi", "next": "Casa successiva", "before": "Prima", "after": "Dopo", "read": "Leggi il caso studio", "code": "Vedi su GitHub", "built": "Realizzato con", "note": "Progetto accademico, novembre 2026", "facts": [["23", "problemi di usabilità trovati"], ["11 → 3", "sezioni nella home"], ["2,2 → 14,8:1", "contrasto del menu"]], "old": "Il portale prima: menu affollato, poco contrasto e un pulsante di accesso rosa", "now": "Il portale ridisegnato: un solo pulsante chiaro per consultare il proprio gruppo", "about": {"ventanilla": "Ripensare il portale del welfare colombiano per eliminare il login obbligatorio, migliorare l’accessibilità ed evitare siti falsi.", "senselife": "Monitoraggio in tempo reale di frequenza cardiaca e respiratoria per neonati critici.", "aquanova": "Gemello digitale per la tutela dell’acqua, con mappe interattive e analisi geospaziale.", "posya": "Punto vendita per piccole attività colombiane: vendite, inventario e fatturazione elettronica."}},
   },
   tr: {
     lang: "Türkçe",
@@ -54,5 +58,6 @@ export const TEXTS = {
     drawing: "Kâğıt parçalarından yapılmış Farid adı Bogotá’da bir sokağa dönüşüyor",
     intro: "Universidad Nacional de Colombia’da Sistem ve Bilgisayar Mühendisliği okuyan bir UI/UX tasarımcısı ve geliştiricisiyim. Yenidoğan sağlık takibinden su korumaya kadar karmaşık problemleri net ve kullanışlı arayüzlere dönüştürüyor, onları kendim geliştiriyorum. 2024 Professionals Championship’te dünya ikincisi ve Innova-TIC Hackathon’da 1.lik.",
     cv: "CV’yi indir",
+    room: {"close": "Kapat", "next": "Sonraki ev", "before": "Önce", "after": "Sonra", "read": "Vaka analizini oku", "code": "GitHub’da gör", "built": "Kullanılanlar", "note": "Akademik proje, Kasım 2026", "facts": [["23", "kullanılabilirlik sorunu bulundu"], ["11 → 3", "ana sayfa bölümü"], ["2,2 → 14,8:1", "menü kontrastı"]], "old": "Portalın önceki hâli: kalabalık menü, düşük kontrast ve pembe giriş düğmesi", "now": "Yeniden tasarlanan portal: grubunu sorgulamak için tek ve net bir düğme", "about": {"ventanilla": "Kolombiya sosyal yardım portalında giriş duvarını kaldırmak, erişilebilirliği iyileştirmek ve sahte sitelerden korumak için yeniden tasarım.", "senselife": "Kritik durumdaki yenidoğanlar için gerçek zamanlı kalp ve solunum hızı takibi.", "aquanova": "Etkileşimli haritalar ve coğrafi analizlerle su koruma için dijital ikiz platformu.", "posya": "Küçük Kolombiyalı işletmeler için satış noktası: satış, stok ve elektronik faturalama."}},
   },
 }
