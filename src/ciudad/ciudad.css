@@ -45,7 +45,9 @@ a { color: inherit; }
 :is(.boton, .cv)[target=_blank]:hover::after { transform: translate(2px, -2px); }
 .boton { display: inline-flex; align-items: center; justify-self: start; min-height: 48px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 6px; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .boton:hover { background: var(--ink); color: var(--white); }
-#bienvenida { position: absolute; left: clamp(18px, 4vw, 60px); max-width: calc(100% - 36px); top: clamp(72px, 11svh, 110px); opacity: 0; pointer-events: none; text-wrap: balance; }
+#bienvenida { position: absolute; inset: 0 0 auto; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 6svh; pointer-events: none; visibility: hidden; font-weight: 800; line-height: .9; color: var(--ink); filter: drop-shadow(0 3px 3px #0004); }
+#bienvenida .saludo { font-size: min(8.6vw, 13svh); letter-spacing: -.02em; white-space: nowrap; }
+#bienvenida .letras { display: flex; font-size: min(27vw, 46svh); letter-spacing: -.01em; margin-top: .02em; } #bienvenida :is(b, .saludo) { display: block; font-weight: 800; -webkit-text-stroke: .085em var(--white); paint-order: stroke fill; stroke-linejoin: round; } #bienvenida .saludo { -webkit-text-stroke-width: .16em; }
 #lienzo [data-piece] { transform-box: fill-box; transform-origin: center; }
 #llegada > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } #llegada > .aqui { opacity: 1; visibility: inherit; }
 #llegada { display: grid; justify-items: start; position: absolute; left: clamp(18px, 4vw, 60px); max-width: calc(100% - 36px); text-wrap: balance; top: clamp(72px, 11svh, 110px); opacity: 0; transition: visibility .2s; }

@@ -176,7 +176,7 @@ function measure() {
   const [l, c] = G.slice(-2).map((g) => (g.x0 + g.x1) / 2)
   streetW = Math.max(x + w * EDGE, (l + c) / 2 + W / 2 + w * .3)
   pan = Math.max(0, streetW - W); morph = H * 1.05
-  $('#viaje').style.height = `${H + morph + H * .2 + pan * PACE + H * .3}px`
+  $('#viaje').style.height = `${H + morph + H * .08 + pan * PACE + H * .3}px`
   for (const [el] of sheets) for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, width: W, height: H })) el.setAttribute(k, v)
 
   const px = ([x, y, pw, ph]) => [ox + x * u, oy + y * u, pw * u, ph * u]
@@ -246,7 +246,7 @@ function measure() {
 
 /* ---------- one frame, from how far the page has scrolled ---------- */
 const clamp = (v) => Math.max(0, Math.min(1, v))
-const strolled = () => clamp((scrollY - morph - H * .2) / (pan * PACE || 1)) * pan // how far along the street
+const strolled = () => clamp((scrollY - doorstep()) / (pan * PACE || 1)) * pan // how far along the street
 const ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const pop = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2)
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
@@ -258,6 +258,7 @@ function render() {
   let p = clamp(y / morph)
   if (still.matches) p = p > .35 ? 1 : 0
   if (p === 1 && settled) { stroll(); return land() }
+  if (settled && p < 1) shutAll() // no window stays behind when the street folds up
   settled = p === 1
   PIECES.forEach((q, i) => {
     const t = ease(clamp((p - .06 - q.at * .5) / .56)), a = from[i], b = to[i]
@@ -323,12 +324,25 @@ function render() {
   })
   $('#intro').style.opacity = 1 - clamp((p - .02) / .1)
   $('#intro').style.visibility = p > .13 ? 'hidden' : 'visible'
-  $('#llegada').style.opacity = clamp((p - .86) / .1)
-  $('#bienvenida').style.opacity = Math.min(clamp((p - .34) / .1), clamp((.84 - p) / .08))
+  $('#llegada').style.opacity = clamp((p - .9) / .08)
+  welcome(p)
 
   carryOn()
   stroll()
   land()
+}
+// Big paper letters say welcome while the name turns into the street behind them: they jump in one by one, stay, and fly off.
+const sign = $('#bienvenida')
+const TINTS = [RED, INK, BLUE, RED, INK, BLUE]
+sign.innerHTML = `<span class="sr"><span></span> Bogotá</span><span class="saludo" aria-hidden="true"></span><span class="letras" aria-hidden="true">${[...'Bogotá'].map((c, i) => `<b style="color:${TINTS[i]}">${c}</b>`).join('')}</span>`
+const flakes = [sign.querySelector('.saludo'), ...sign.querySelectorAll('b')]
+function welcome(p) {
+  sign.style.visibility = p > .2 && p < .93 ? 'visible' : 'hidden'
+  if (p <= .2 || p >= .93) return
+  flakes.forEach((el, i) => {
+    const come = pop(clamp((p - .21 - i * .018) / .12)), go = clamp((p - .78 - i * .008) / .09) ** 2, tilt = i ? [-4, 3, -2, 4, -3, 3][i - 1] : -2
+    el.style.transform = `translateY(${((1 - come) * H * .3 - go * H * 1.05).toFixed(1)}px) rotate(${(tilt + (1 - come) * 25 - go * tilt * 5).toFixed(2)}deg) scale(${Math.max(0, come).toFixed(3)})`
+  })
 }
 function land() {
   if (!aim || !settled) return
@@ -412,7 +426,7 @@ svg.addEventListener('pointerleave', () => { leave?.(); leave = hovered = null }
 $('#llegada').innerHTML = G.map((g, i) => `<div${i ? '' : ' class="aqui"'}><p class="titulo"></p><p></p></div>`).join('')
 $('#menu').innerHTML = G.map((g) => `<a href="#${g.id}" data-id="${g.id}"></a>`).join('')
 const go = (top) => scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' })
-const seat = (x) => morph + H * .2 + Math.max(0, Math.min(pan, x - W / 2)) * PACE
+const seat = (x) => doorstep() + Math.max(0, Math.min(pan, x - W / 2)) * PACE
 $('#menu').addEventListener('click', (e) => {
   const g = G.find((q) => q.id === e.target.dataset.id)
   if (!g) return
@@ -421,17 +435,18 @@ $('#menu').addEventListener('click', (e) => {
 })
 /* Between the name and the street nobody has to scroll by hand: one nudge plays the whole change, down or back up. */
 let riding = 0, rideFrame = 0, rested = 0, touching = null, lastY = 0, heading = 1
-const doorstep = () => morph + H * .2 // where the street begins
+const doorstep = () => morph + H * .08 // where the street begins
+const glide = (t) => { const r = .16, v = 1 / (1 - r); return t < r ? v * t * t / 2 / r : t > 1 - r ? 1 - v * (1 - t) ** 2 / 2 / r : v * (t - r / 2) } // an even pace, with a soft start and end
 function ride(way) {
   if (riding === way) return
   cancelAnimationFrame(rideFrame)
   riding = way
-  const y0 = scrollY, y1 = way > 0 ? doorstep() : 0, long = Math.max(500, (way > 0 ? 2400 : 1700) * Math.abs(y1 - y0) / doorstep())
+  const y0 = scrollY, y1 = way > 0 ? doorstep() : 0, long = Math.max(500, (way > 0 ? 5200 : 2400) * Math.abs(y1 - y0) / doorstep())
   let t0
   rideFrame = requestAnimationFrame(function step(now) {
     t0 ??= now
     const t = clamp((now - t0) / long)
-    scrollTo({ top: y0 + (y1 - y0) * (1 - Math.cos(t * Math.PI)) / 2, behavior: 'instant' })
+    scrollTo({ top: y0 + (y1 - y0) * glide(t), behavior: 'instant' })
     if (t < 1) rideFrame = requestAnimationFrame(step)
     else { riding = 0; rested = performance.now() }
   })
@@ -659,6 +674,7 @@ function speak(lang) {
   const t = TEXTS[lang]
   document.documentElement.lang = lang
   for (const el of document.querySelectorAll('[data-text]')) el.innerHTML = t[el.dataset.text] // our own words, some of them in bold
+  for (const el of [sign.querySelector('.sr span'), flakes[0]]) el.textContent = t.welcome
   G.forEach((g, i) => {
     $('#menu').children[i].textContent = t.groups[i]
     const [name, line] = $('#llegada').children[i].children
