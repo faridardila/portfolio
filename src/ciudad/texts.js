@@ -3,8 +3,7 @@ export const TEXTS = {
   en: {
     lang: "English",
     groups: ["Projects","How I work","Experience","Wins","Contact"],
-    street: "This is my street",
-    closer: "Pick a house to go inside.",
+    signs: ["Products I’ve worked on. Pick a house to go inside.", "How I design, step by step. Go into the blue house.", "Where I’ve worked. Pick a house to go inside.", "Competitions and prizes. Pick a house to go inside.", "Let’s talk. Come in through the blue door."],
     back: "Back to the street",
     open: "Open a window to see what’s behind its bars.",
     menu: "Sections",
@@ -21,8 +20,7 @@ export const TEXTS = {
   es: {
     lang: "Español",
     groups: ["Proyectos","Cómo trabajo","Experiencia","Logros","Contacto"],
-    street: "Esta es mi calle",
-    closer: "Elige una casa para entrar.",
+    signs: ["Productos en los que he trabajado. Elige una casa para entrar.", "Cómo diseño, paso a paso. Entra a la casa azul.", "Dónde he trabajado. Elige una casa para entrar.", "Competencias y premios. Elige una casa para entrar.", "Hablemos. Entra por la puerta azul."],
     back: "Volver a la calle",
     open: "Abre una ventana para ver qué hay detrás de sus rejas.",
     menu: "Secciones",
@@ -39,8 +37,7 @@ export const TEXTS = {
   fr: {
     lang: "Français",
     groups: ["Projets","Ma méthode","Expérience","Distinctions","Contact"],
-    street: "Voici ma rue",
-    closer: "Choisissez une maison pour y entrer.",
+    signs: ["Des produits sur lesquels j’ai travaillé. Choisissez une maison pour y entrer.", "Ma façon de concevoir, étape par étape. Entrez dans la maison bleue.", "Là où j’ai travaillé. Choisissez une maison pour y entrer.", "Concours et prix. Choisissez une maison pour y entrer.", "Parlons-en. Entrez par la porte bleue."],
     back: "Retour à la rue",
     open: "Ouvrez une fenêtre pour voir ce qui se cache derrière ses grilles.",
     menu: "Sections",
@@ -57,8 +54,7 @@ export const TEXTS = {
   it: {
     lang: "Italiano",
     groups: ["Progetti","Come lavoro","Esperienza","Traguardi","Contatti"],
-    street: "Questa è la mia via",
-    closer: "Scegli una casa per entrare.",
+    signs: ["Prodotti a cui ho lavorato. Scegli una casa per entrare.", "Come progetto, passo dopo passo. Entra nella casa blu.", "Dove ho lavorato. Scegli una casa per entrare.", "Gare e premi. Scegli una casa per entrare.", "Parliamone. Entra dalla porta blu."],
     back: "Torna alla via",
     open: "Apri una finestra per vedere cosa c’è dietro le sue grate.",
     menu: "Sezioni",
@@ -75,8 +71,7 @@ export const TEXTS = {
   tr: {
     lang: "Türkçe",
     groups: ["Projeler","Nasıl çalışıyorum","Deneyim","Başarılar","İletişim"],
-    street: "Burası benim sokağım",
-    closer: "İçeri girmek için bir ev seç.",
+    signs: ["Üzerinde çalıştığım ürünler. İçeri girmek için bir ev seç.", "Adım adım nasıl tasarlıyorum. Mavi eve gir.", "Çalıştığım yerler. İçeri girmek için bir ev seç.", "Yarışmalar ve ödüller. İçeri girmek için bir ev seç.", "Konuşalım. Mavi kapıdan gir."],
     back: "Sokağa dön",
     open: "Parmaklıkların ardında ne olduğunu görmek için bir pencere aç.",
     menu: "Bölümler",

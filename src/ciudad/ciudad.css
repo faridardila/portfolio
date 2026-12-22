@@ -43,7 +43,8 @@ a { color: inherit; }
 .boton[target=_blank]:hover::after { transform: translate(2px, -2px); }
 .boton { display: inline-flex; align-items: center; justify-self: start; min-height: 48px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 6px; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .boton:hover { background: var(--ink); color: var(--white); }
-#llegada { position: absolute; left: clamp(18px, 4vw, 60px); max-width: calc(100% - 36px); text-wrap: balance; top: clamp(72px, 11svh, 110px); opacity: 0; transition: visibility .2s; }
+#llegada > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } #llegada > .aqui { opacity: 1; visibility: inherit; }
+#llegada { display: grid; justify-items: start; position: absolute; left: clamp(18px, 4vw, 60px); max-width: calc(100% - 36px); text-wrap: balance; top: clamp(72px, 11svh, 110px); opacity: 0; transition: visibility .2s; }
 .titulo { font-size: clamp(38px, 5.4vw, 80px); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-bottom: 10px; }
 
 /* The avenue behind the houses: buses and flags are small pictures of their own, so moving them costs little. */

@@ -180,13 +180,15 @@ function measure() {
 
   const px = ([x, y, pw, ph]) => [ox + x * u, oy + y * u, pw * u, ph * u]
   const local = (key, pts) => { const h = all.find((q) => q.key === key); return pts.map(([x, y]) => [h.x + x * s, ground + (y - 600) * s]) }
+  const title = $('#llegada')
+  const under = title.offsetTop + title.offsetHeight
   // Signs hang above the highest roof.
   plan.tall = 606 * s + 56; plan.lamp = wide ? .95 : .8; plan.sign = wide ? .68 : .6
   const r = Math.min(W, H) * .062
   const peak = ground - 600 * s
   plan.bench = G[0].x1 + w * 1.6
   const targets = {
-    sun: arc(W * (wide ? .86 : .5), Math.max(110 + r, peak * (wide ? .42 : .62)), r, r, 0, 350),
+    sun: arc(W * (wide ? .86 : .5), Math.max(wide ? 110 + r : under + 8 + r, peak * (wide ? .42 : .62)), r, r, 0, 350),
     farHill: hill(-30, W + 40 + pan * .03, ground, [.02, .1, -.02, .17, .06, .2, .08].map((k) => peak + H * (.1 - k * (wide ? 1.05 : .6)))),
     nearHill: hill(-30, W + 40 + pan * .06, ground, [.0, .08, .02, .1, .03, .09].map((k) => peak + H * (.17 - k))),
     ventanilla: local('ventanilla', BODY.ventanilla), aquanova: local('aquanova', BODY.aquanova), posya: local('posya', BODY.posya), taller: local('taller', BODY.taller),
@@ -218,8 +220,6 @@ function measure() {
   svg.querySelector('#cuerda > path').setAttribute('d', `M${a}Q${(a[0] + b[0]) / 2} ${Math.max(a[1], b[1]) + 34 * s} ${b}`)
   plan.fotos = [.45, .84].map((t) => [a[0] + (b[0] - a[0]) * t, (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * (Math.max(a[1], b[1]) + 34 * s) + t * t * b[1]])
   // On a low screen the towers would stand behind the title.
-  const title = $('#llegada')
-  const under = title.offsetTop + title.offsetHeight
   svg.classList.toggle('bajo', ground - 890 * s < under)
   svg.classList.toggle('tapada', plan.church[1] - 46 < under && plan.church[0] - pan * .03 - 30 < title.offsetLeft + title.offsetWidth)
   // The tower stands above the roofs. Where it would reach the title, or the menu, it sinks behind the hill.
@@ -344,12 +344,13 @@ function stroll() {
   const far = (g) => Math.abs((g.x0 + g.x1) / 2 - walk - W / 2), here = close !== null ? group.id : settled ? G.reduce((best, g) => (far(g) < far(best) ? g : best)).id : null
   if (here === current) return
   current = here
+  if (here) [...$('#llegada').children].forEach((el, i) => el.classList.toggle('aqui', G[i].id === here))
   for (const a of $('#menu').children) a.dataset.id === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
 }
 
 /* ---------- what moves behind the houses: the red buses on the avenue, and the flags ---------- */
 const live = svg.querySelector('#avenida-viva')
-const FLAGS = [{ x: () => G[0].x1 + w * .8, top: 760 }, { x: () => G[3].houses[1].x + w * .78, top: 690 }] // over the corner shop, and over the wins
+const FLAGS = [{ x: () => G[0].x1 + w * .8, top: 700 }, { x: () => G[3].houses[1].x + w * .78, top: 690 }] // over the corner shop, and over the wins
 const picture = (cls, { w: a, h: b }, art, x, top) => `<svg class="${cls}" viewBox="0 0 ${a} ${b}" width="${a * s}" height="${b * s}" style="left:${x}px;top:${top}px">${art}</svg>`
 let ride = ''
 function avenue() {
@@ -364,6 +365,8 @@ function avenue() {
 }
 
 /* ---------- menu, houses that open below, keyboard ---------- */
+// The title says which street this is. All five lie in one place, so the drawing always leaves room for the longest.
+$('#llegada').innerHTML = G.map((g, i) => `<div${i ? '' : ' class="aqui"'}><p class="titulo"></p><p></p></div>`).join('')
 $('#menu').innerHTML = G.map((g) => `<a href="#${g.id}" data-id="${g.id}"></a>`).join('')
 const go = (top) => scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' })
 const seat = (x) => morph + H * .2 + Math.max(0, Math.min(pan, x - W / 2)) * PACE
@@ -377,7 +380,7 @@ $('.bajar').addEventListener('click', (e) => walkTo(G[0], e.detail === 0, 0))
 $('.logo').addEventListener('click', (e) => { e.preventDefault(); stepBack(true); go(0) })
 // With a keyboard, walking to a street also moves the focus to its first house, as soon as the houses stand.
 let aim = null
-const start = (g) => (W > 820 ? (g.x0 + g.x1) / 2 : Math.min((g.x0 + g.x1) / 2, g.x0 + w * .9)) // a phone shows one house at a time: the first
+const start = (g) => (W > 820 ? (g.x0 + g.x1) / 2 : Math.min((g.x0 + g.x1) / 2, g.x0 + w * .62)) // a phone shows the green sign and the first house
 function walkTo(g, keyboard, x = start(g)) {
   stepBack(true)
   aim = keyboard ? casas[all.indexOf(g.houses[0])] : null
@@ -546,6 +549,9 @@ function speak(lang) {
   for (const el of document.querySelectorAll('[data-text]')) el.innerHTML = t[el.dataset.text] // our own words, some of them in bold
   G.forEach((g, i) => {
     $('#menu').children[i].textContent = t.groups[i]
+    const [name, line] = $('#llegada').children[i].children
+    name.textContent = t.groups[i]
+    line.textContent = t.signs[i]
     postes[i].querySelector('.calle').textContent = t.groups[i].toLocaleUpperCase(lang)
   })
   svg.querySelectorAll('.cambia tspan').forEach((el, i) => { el.textContent = t.sign[i] })
