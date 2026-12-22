@@ -1,5 +1,5 @@
 // What makes the street feel like Bogotá: corner shops, pots and pets by the walls, the skyline, power lines, the red bus on the avenue behind, and the flag.
-import { BLUE, CLAY, DARKRED, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, plaque, poly, rect } from '../rejas/houses.js'
+import { BLUE, CLAY, DARKRED, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, plaque, poly, rect } from './rejas/houses.js'
 
 const AMBER = '#f2a20c' // the yellow of the flag, darker than the sky so it can be seen on it
 const HAZE = '#c98556', PANE = '#f0d3a8' // brick and windows, far away

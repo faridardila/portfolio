@@ -1,10 +1,10 @@
 // The workshop: design thinking told with one real case, Aquanova. A rack of six tools, one for each step.
-import { BLUE, CLAY, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, poly, rect, roof, surround, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, poly, rect, roof, surround, wall } from './rejas/houses.js'
 
 const dot = (c, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
 const line = (c, w, d) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`
 export const WORK = {
-  name: 'How I work', scene: 'taller', design: 'panels', version: 2, bars: WHITE, glass: INK, y: 288, picture: 'work-walk.webp',
+  name: 'How I work', scene: 'taller', design: 'panels', version: 2, bars: WHITE, glass: INK, y: 288, picture: 'ciudad/work-walk.webp',
   art: () => wall(BLUE, 176, NAVY)
     + surround(WHITE, 288) + roof(84, 180, WHITE),
 }
@@ -29,7 +29,7 @@ export const STEPS = [
   { photo: 'work-test', tool: `<path fill="${TEAL}" d="M5 9h50v34H30L18 55V43H5z"/>` + line(WHITE, 6, 'M19 26l8 8 15-16') },
   { photo: 'work-build', tool: poly(EARTH, [[26, 24], [34, 24], [35, 56], [25, 56]], .4) + poly(INK, [[10, 8], [44, 8], [53, 18], [44, 25], [10, 25]], .4) },
 ]
-export const view = (i, alt) => STEPS[i].picture ? `<div class="lienzo" role="img" aria-label="${alt}">${STEPS[i].picture()}</div>` : `<img src="${STEPS[i].photo}.webp" alt="${alt}" class="${STEPS[i].kind ?? ''}">`
+export const view = (i, alt) => STEPS[i].picture ? `<div class="lienzo" role="img" aria-label="${alt}">${STEPS[i].picture()}</div>` : `<img src="ciudad/${STEPS[i].photo}.webp" alt="${alt}" class="${STEPS[i].kind ?? ''}">`
 export const rack = (t) => `<div class="tablero" role="group" aria-label="${t.steps}">${t.phases.map(([name], i) => `<button type="button" data-step="${i}" aria-label="${i + 1}. ${name}"><svg viewBox="0 0 60 60" aria-hidden="true">${STEPS[i].tool}</svg><span aria-hidden="true">${name}</span></button>`).join('')}</div>`
 export const words = (t, i) => {
   const [name, text] = t.phases[i], next = t.phases[i + 1]

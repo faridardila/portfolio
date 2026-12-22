@@ -1,5 +1,7 @@
 # DESIGN.md — Farid Ardila Portfolio
 
+> This describes the earlier design, now at `/anterior/`. The main page is the paper street in `src/ciudad/`, with its pictures in `public/ciudad/`.
+
 A semantic design system document capturing the visual identity, tokens, component rules, layout philosophy, and editorial taste of Farid Ardila's portfolio (`https://faridardila.github.io/portfolio/`). Ready to import or reference directly inside **Google Stitch**.
 
 ---

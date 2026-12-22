@@ -1,6 +1,6 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
-import { DESIGNS, path } from '../rejas/bars.js'
-import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
+import { DESIGNS, path } from './rejas/bars.js'
+import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, poly, rect, rnd, roof, shut, wall } from './rejas/houses.js'
 import { closed, opened } from './back.js'
 import { BUS, FLAG, SHOPS, SKYLINE, BACK, BENCH, SNEAKERS, WIRES, decorate, nameplate, pale, pylon } from './barrio.js'
 import { CONTACT } from './contact.js'
@@ -133,10 +133,10 @@ svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${pale(MONSE
   <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}<g id="luz"><path fill="none" stroke="${INK}" stroke-width="1.1" opacity=".4"/>${PYLONS.map(() => `<g class="torre-luz">${pylon()}</g>`).join('')}<g class="zapatos">${SNEAKERS()}</g></g>${TREES.map((t) => `<g class="arbol">${t.k === 'palm' ? palm() : guayacan()}</g>`).join('')}</g>
   <g id="tiendas">${shops.map((q) => `<g class="tienda">${SHOPS[q.key]()}</g>`).join('')}</g>
   <g id="paredes">${[3, 4, 5, 6].map(piece).join('')}</g>
-  <g id="retrato" clip-path="url(#corte)"><image href="../img/portrait.webp"/></g>
+  <g id="retrato" clip-path="url(#corte)"><image href="ciudad/portrait.webp"/></g>
   <g id="casas">${all.map((h) => { const inner = `<g class="fachada">${h.art()}</g>`; return `<g class="casa" data-key="${h.key}">${h.href ? `<a href="${h.href}" aria-label="${h.name}">${inner}</a>` : inner}</g>` }).join('')}</g>
   ${piece(9)}<g id="anden"><rect fill="${STONE}"/><rect fill="url(#adoquin)"/></g>${piece(8)}<g id="silla">${BENCH()}</g>${piece(7)}
-  <g id="cuerda"><path fill="none" stroke="${INK}" stroke-width="2.5"/>${['../letter/photo-1.jpg', '../letter/photo-2.jpg'].map((f) => `<g class="foto papel"><rect x="-31" width="62" height="70" fill="#fff"/><image href="${f}" x="-26" y="5" width="52" height="50" preserveAspectRatio="xMidYMid slice"/><rect x="-3" y="-7" width="6" height="14" fill="${RED}"/></g>`).join('')}</g>
+  <g id="cuerda"><path fill="none" stroke="${INK}" stroke-width="2.5"/>${['ciudad/photo-1.jpg', 'ciudad/photo-2.jpg'].map((f) => `<g class="foto papel"><rect x="-31" width="62" height="70" fill="#fff"/><image href="${f}" x="-26" y="5" width="52" height="50" preserveAspectRatio="xMidYMid slice"/><rect x="-3" y="-7" width="6" height="14" fill="${RED}"/></g>`).join('')}</g>
   <g id="postes">${signs}</g>`)
 const sheets = [...svg.children].map((el, i) => [el, [0, .03, .06, 1, 1][i]]) // how fast each one passes by
 const polys = PIECES.map((_, i) => svg.querySelector(`[data-piece="${i}"]`))

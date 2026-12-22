@@ -1,5 +1,5 @@
 // The case study of Ventanilla Social. The page is the house seen from its roof down: each part is a floor, and the last one meets the street.
-import { govNew, govOld } from '../gov.js'
+import { govNew, govOld } from './gov.js'
 import { closed, opened } from './back.js'
 import { CASE } from './case-texts.js'
 import { TEXTS } from './texts.js'
@@ -67,7 +67,7 @@ function build() {
     <dl class="datos">${t.meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></header>
   <section class="piso blanco"><div class="ancho dos">
     <div><h2>${t.problem.title}</h2><p>${t.problem.body}</p><p class="cifra"><b>${t.problem.big}</b> ${t.problem.label}</p></div>
-    ${zoom('google', t.problem.title, `<img src="caso/google.webp" width="553" height="975" loading="lazy" alt="${t.problem.alt}"><span>${t.enlarge}</span>`, 'marco-azul')}</div></section>
+    ${zoom('google', t.problem.title, `<img src="ciudad/caso/google.webp" width="553" height="975" loading="lazy" alt="${t.problem.alt}"><span>${t.enlarge}</span>`, 'marco-azul')}</div></section>
   <section class="piso cielo"><div class="ancho"><h2>${t.journey.title}</h2><p>${t.journey.body}</p></div>
     <div class="montes">${ridge()}${ridge(true)}<ol>${t.journey.steps.map(([step, mood], i) => `<li style="--m:${MOOD[i]}"${MOOD[i] < .6 ? ' class="valle"' : ''}><h3>${step}</h3><p>${mood}</p></li>`).join('')}</ol></div></section>
   <section class="piso azul"><div class="ancho dos">
@@ -81,7 +81,7 @@ function build() {
     <div><h2>${t.lookup.title}</h2><p>${t.lookup.body}</p></div>
     <div class="ventanilla"><div class="gov-bar">GOV.CO</div><div class="consulta"></div></div></div></section>
   <section class="piso blanco"><div class="ancho"><h2>${t.sheets.title}</h2><p>${t.sheets.body}</p>
-    <ul class="laminas">${SHEETS.map((f, i) => `<li>${zoom(f, t.sheets.names[i], `<img src="caso/${f}.webp" loading="lazy" alt=""><span>${t.sheets.names[i]}</span>`)}</li>`).join('')}</ul></div></section>
+    <ul class="laminas">${SHEETS.map((f, i) => `<li>${zoom(f, t.sheets.names[i], `<img src="ciudad/caso/${f}.webp" loading="lazy" alt=""><span>${t.sheets.names[i]}</span>`)}</li>`).join('')}</ul></div></section>
   <section class="piso hondo"><div class="ancho"><h2>${t.end.title}</h2>
     <div class="cierre">${t.end.columns.map(([name, items]) => `<div><h3>${name}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
     <button class="boton salir" type="button">${t.back}</button></div></section>
@@ -108,7 +108,7 @@ async function leave() {
 }
 function enlarge({ sheet: file, name }) {
   sheet.setAttribute('aria-label', name)
-  sheet.innerHTML = `<button class="boton salir" type="button">${words().room.close}</button><div tabindex="0"><img class="${file}" src="caso/${file}.webp" alt="${name}"></div>`
+  sheet.innerHTML = `<button class="boton salir" type="button">${words().room.close}</button><div tabindex="0"><img class="${file}" src="ciudad/caso/${file}.webp" alt="${name}"></div>`
   sheet.showModal()
   opened(putAway)
 }

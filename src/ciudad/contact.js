@@ -1,5 +1,5 @@
 // The last house. It has a door instead of a window, and Farid is behind it.
-import { BLUE, CLAY, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, poly, rect, roof, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, poly, rect, roof, wall } from './rejas/houses.js'
 
 // The opening is 140 x 318, with a cut arch on top.
 const ARCH = [[0, 318], [0, 58], [20, 20], [70, 0], [120, 20], [140, 58], [140, 318]]
@@ -21,7 +21,7 @@ export const CONTACT = {
   // A bright hall, Farid, and the lower half of a split door with a letter on it.
   inside: () => `<svg viewBox="0 0 140 318" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${rect(YELLOW, -4, -4, 148, 326)}${rect(MIST, -4, 150, 148, 172)}
     <path stroke="${INK}" stroke-width="2" d="M70 0V30"/>${poly(CLAY, [[52, 50], [60, 30], [80, 30], [88, 50]], .5)}<circle cx="70" cy="52" r="6" fill="${WHITE}"/>
-    <g class="yo"><image href="../img/portrait.webp" x="-4" y="70" width="148" height="194"/></g>
+    <g class="yo"><image href="ciudad/portrait.webp" x="-4" y="70" width="148" height="194"/></g>
     ${rect(TEAL, -4, 226, 148, 96)}${rect(DEEP, -4, 218, 148, 11)}<path fill="none" stroke="${DEEP}" stroke-width="3" d="M12 242h116v64H12z"/>
     <g class="carta">${rect(WHITE, 44, 254, 52, 36, .5)}<path fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" d="M44 254L70 276L96 254"/><circle cx="70" cy="277" r="6" fill="${RED}"/></g></svg>`,
 }

@@ -1,6 +1,6 @@
 // The room behind a window: it grows until it fills the screen, its bars open, and a project, a job or a win is behind them.
-import { BLUE, DARKRED, DEEP, EARTH, INK, NAVY, RED, WHITE, YELLOW, shut } from '../rejas/houses.js'
-import { govNew, govOld } from '../gov.js'
+import { BLUE, DARKRED, DEEP, EARTH, INK, NAVY, RED, WHITE, YELLOW, shut } from './rejas/houses.js'
+import { govNew, govOld } from './gov.js'
 import { closed, opened } from './back.js'
 import { openCase } from './case.js'
 import { card } from './contact.js'
@@ -58,7 +58,7 @@ function fill(i) {
   const first = h.scene === 'ventanilla'
   $('.cambio').innerHTML = first ? `<button type="button" data-old="1" aria-pressed="false">${t.before}</button><button type="button" aria-pressed="true">${t.after}</button>` : ''
   if (first) portal(false)
-  else $('.scene').innerHTML = `<img src="${h.picture ?? `${h.scene}.webp`}" alt="${story?.scene ?? h.name}" class="${h.scene}">`
+  else $('.scene').innerHTML = `<img src="${h.picture ?? `ciudad/${h.scene}.webp`}" alt="${story?.scene ?? h.name}" class="${h.scene}">`
   const onwards = `<button class="siguiente" type="button">${t.next}: <span lang="${next.lang ?? 'es'}" translate="no">${next.name}</span></button>`
   $('.ficha').innerHTML = `<h2 lang="${h.lang ?? 'es'}" translate="no">${h.name}</h2>` + (story ? `<p class="cargo">${story.role}</p><p class="nota">${story.when}<br>${story.where}</p>
     <ul>${story.did.map((d) => `<li>${d}</li>`).join('')}</ul><div class="acciones">${onwards}</div>` : `<p class="cargo">${t.roles[h.scene]}</p><p>${t.about[h.scene]}</p>
