@@ -1,6 +1,8 @@
 // Turns letter skeletons and petals into individual stitches.
 // A stitch is [ax, ay, bx, by, width, r, g, b]. Units are arbitrary: the page scales the whole pattern.
 
+import { PEN } from './handwriting.js'
+
 let seed = 11
 const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647)
 const jit = (n) => (rnd() - 0.5) * 2 * n
@@ -21,58 +23,55 @@ function sample(d, step) {
   return out
 }
 
-/* ---------- satin lettering ---------- */
-// Skeletons on a baseline at y = 0, x-height 100. "o" marks a closed ring, which gets no rounded ends.
-const STEM = 'M24,-88 L24,-13', TALL = 'M24,-170 L24,-13'
-const RING = (cx) => `oM${cx},-86 A36,36 0 1 0 ${cx},-14 A36,36 0 1 0 ${cx},-86`
-const DOT = (x, y) => `M${x - 18},${y} L${x + 18},${y}`
-const ARCH = 'M24,-46 A32,39 0 0 1 88,-46 L88,-13'
-const GLYPHS = {
-  H: [136, 'M24,-88 L110,-88', 'M24,-164 L24,-13', 'M110,-164 L110,-13'],
-  M: [158, 'M24,-160 L79,-62', 'M134,-160 L79,-62', 'M24,-164 L24,-13', 'M134,-164 L134,-13'],
-  B: [126, 'M24,-160 L64,-160 A35,35 0 0 1 64,-90 L24,-90', 'M24,-90 L68,-90 A38,38 0 0 1 68,-14 L24,-14', 'M24,-164 L24,-13'],
-  C: [134, 'M116,-128 A56,75 0 1 0 116,-48'],
-  a: [112, RING(50), 'M88,-88 L88,-13'],
-  b: [114, RING(62), TALL],
-  e: [108, 'M18,-50 L84,-50', 'M86,-50 A36,36 0 1 0 77,-26'],
-  h: [112, ARCH, TALL],
-  i: [48, STEM, DOT(24, -130)],
-  j: [54, 'M30,-88 L30,8 Q30,38 -2,38', DOT(30, -130)],
-  l: [74, 'M24,-170 L24,-48 A34,34 0 0 0 58,-14'],
-  n: [112, ARCH, STEM],
-  o: [108, RING(52)],
-  r: [82, 'M24,-44 Q28,-86 68,-82', STEM],
-  u: [112, 'M22,-88 L22,-50 A33,36 0 0 0 88,-50', 'M88,-88 L88,-13'],
-}
-const THICK = 33
-
-export function lettering(word, color) {
-  const base = rgb(color), stitches = [], outline = [], starts = []
+/* ---------- satin handwriting ---------- */
+// Joins the letters into pen strokes: a stroke that starts where the last one ended is the same line.
+function penStrokes(word) {
+  const strokes = []
   let x = 0
   for (const ch of word) {
-    const [advance, ...strokes] = GLYPHS[ch]
-    for (const raw of strokes) {
-      const ring = raw[0] === 'o', pts = sample(ring ? raw.slice(1) : raw, 2.35)
-      const left = [], right = []
-      starts.push(stitches.length)
-      for (const p of pts) {
-        // Rounded ends: the column narrows like a semicircle over its last half-width.
-        const end = ring ? THICK : Math.min(p.s, p.len - p.s) + 1.5, r = THICK / 2
-        const half = end >= r ? r : Math.sqrt(Math.max(0, r * r - (r - end) ** 2))
-        if (half < 2) continue
-        // A slight slant, as a right-handed embroiderer would lay it.
-        const nx = -p.ty + p.tx * 0.2, ny = p.tx + p.ty * 0.2, k = half / Math.hypot(nx, ny)
-        const a = half + jit(0.75), b = half + jit(0.75)
-        const s = [p.x - (nx * k * a) / half, p.y - (ny * k * a) / half, p.x + (nx * k * b) / half, p.y + (ny * k * b) / half]
-        if (stitches.length % 2) s.push(s.shift(), s.shift())
-        stitches.push([s[0] + x, s[1], s[2] + x, s[3], 3.7 + jit(0.35), ...shade(base)])
-        left.push([p.x - nx * k + x, p.y - ny * k]); right.push([p.x + nx * k + x, p.y + ny * k])
-      }
-      outline.push(left, right)
+    const [advance, ...parts] = PEN[ch]
+    for (const part of parts) {
+      const pts = part.map(([px, py]) => [px + x, py]), prev = strokes.at(-1), end = prev?.at(-1)
+      if (end && Math.hypot(end[0] - pts[0][0], end[1] - pts[0][1]) < 60) prev.push(...pts.slice(1))
+      else strokes.push(pts)
     }
     x += advance
   }
-  return { stitches, outline, starts, width: x }
+  return strokes
+}
+// A smooth curve through every point of the stroke.
+const curve = (p) => p.slice(1).reduce((d, b, i) => {
+  const z = p[i - 1] || p[i], a = p[i], c = p[i + 2] || b, t = 0.17
+  return `${d} C${a[0] + (b[0] - z[0]) * t},${a[1] + (b[1] - z[1]) * t} ${b[0] - (c[0] - a[0]) * t},${b[1] - (c[1] - a[1]) * t} ${b[0]},${b[1]}`
+}, `M${p[0]}`)
+
+// Fits the word in a box and sews it like a pen writes: thick going down, thin going up.
+export function lettering(word, color, box, maxScale) {
+  const raw = penStrokes(word), xs = raw.flat().map((p) => p[0]), lo = Math.min(...xs), hi = Math.max(...xs)
+  const k = Math.min(maxScale, box / (hi - lo)), size = Math.sqrt(k / 0.36)
+  const thin = 6.6 * size, thick = 17.5 * size, thread = 3.1 * Math.max(0.86, size)
+  const base = rgb(color), stitches = [], outline = [], starts = []
+  for (const s of raw) {
+    const pts = sample(curve(s.map(([x, y]) => [(x - (lo + hi) / 2) * k, y * k])), thread * 0.6)
+    const press = pts.map((p) => { const t = Math.min(1, Math.max(0, (p.ty + 0.15) / 0.95)); return thin + (thick - thin) * t * t * (3 - 2 * t) })
+    const left = [], right = []
+    starts.push(stitches.length)
+    pts.forEach((p, i) => {
+      // The pen changes pressure gradually, so average it over a short stretch.
+      let sum = 0, n = 0
+      for (let j = Math.max(0, i - 7); j <= Math.min(pts.length - 1, i + 7); j++) { sum += press[j]; n++ }
+      const end = Math.min(p.s, p.len - p.s), full = sum / n / 2
+      const half = full * Math.min(1, 0.45 + (end / (full * 1.6)) * 0.55)
+      const nx = -p.ty + p.tx * 0.22, ny = p.tx + p.ty * 0.22, m = Math.hypot(nx, ny)
+      const ux = nx / m, uy = ny / m, a = half + jit(0.4), b = half + jit(0.4)
+      const ends = [[p.x - ux * a, p.y - uy * a], [p.x + ux * b, p.y + uy * b]]
+      if (i % 2) ends.reverse()
+      stitches.push([...ends[0], ...ends[1], thread + jit(0.25), ...shade(base)])
+      if (i % 4 === 0) { left.push([p.x - ux * half, p.y - uy * half]); right.push([p.x + ux * half, p.y + uy * half]) }
+    })
+    outline.push(left, right)
+  }
+  return { stitches, outline, starts }
 }
 
 /* ---------- botanical stitches ---------- */

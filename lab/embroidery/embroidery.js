@@ -138,15 +138,11 @@ let art, artChalk, artBack, word, wordChalk, wordBack, mine
 let light = [0, 0], lightTo = null, pen = null, head = null, flipping = false
 
 function placeWord(t) {
-  const L = lettering(t.word, t.color)
-  const box = portrait ? 590 : 800, k = Math.min(box / L.width, portrait ? 1.6 : 1.72)
-  const cx = portrait ? -28 : -85, cy = portrait ? 100 : 78
-  const X = (x) => (x - L.width / 2) * k + cx, Y = (y) => y * k + cy
-  // Longer words get finer thread, but never so fine that the stitches disappear.
-  const st = L.stitches.map((s) => [X(s[0]), Y(s[1]), X(s[2]), Y(s[3]), s[4] * k, ...s.slice(5)])
-  word.set(st); word.prog = 0
-  wordChalk.set(chalk(L.outline.map((l) => l.map(([x, y]) => [X(x), Y(y)]))))
-  wordBack.set(wrongSide(st, L.starts))
+  const L = lettering(t.word, t.color, portrait ? 610 : 960, portrait ? 0.32 : 0.4)
+  const cx = portrait ? -30 : -75, cy = portrait ? 105 : 62
+  word.set(L.stitches.map((s) => [s[0] + cx, s[1] + cy, s[2] + cx, s[3] + cy, ...s.slice(4)])); word.prog = 0
+  wordChalk.set(chalk(L.outline.map((l) => l.map(([x, y]) => [x + cx, y + cy]))))
+  wordBack.set(wrongSide(word.list, L.starts))
 }
 function layout() {
   W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1)
