@@ -48,7 +48,7 @@ a { color: inherit; }
 
 /* The avenue behind the houses: buses and flags are small pictures of their own, so moving them costs little. */
 #avenida-viva { overflow: visible; pointer-events: none; } #avenida-viva svg { position: absolute; display: block; overflow: visible; }
-.torre, .edificio { transition: opacity .3s; } .cerca .sin-torre .edificio { opacity: 0; }
+.torre { transition: opacity .3s; } .cerca .sin-torre .torre { opacity: 0; }
 
 /* Up close: the houses of one street fill the screen. The drawing behind moves with the same camera. */
 .cerca { overflow: hidden; }
