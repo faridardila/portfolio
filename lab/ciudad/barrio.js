@@ -1,4 +1,4 @@
-// What makes the street feel like Bogotá: corner shops, painted skirtings, the skyline, power lines, the red bus on the avenue behind, and the flag.
+// What makes the street feel like Bogotá: corner shops, pots and pets by the walls, the skyline, power lines, the red bus on the avenue behind, and the flag.
 import { BLUE, CLAY, DARKRED, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, poly, rect } from '../rejas/houses.js'
 
 const AMBER = '#f2a20c' // the yellow of the flag, darker than the sky so it can be seen on it
@@ -65,46 +65,13 @@ export const SKYLINE = [
     .map(([at, w, h, steps, wall, pane]) => ({ at, w, h, art: () => block(w, h, steps, wall, pane) })),
 ]
 
-/* ---------- power lines: concrete posts with a transformer, and sneakers thrown over the cable ---------- */
-export const WIRES = [[-30, 648], [30, 648], [-22, 616], [22, 616]] // where each cable is held
-export const pylon = (box) => rect('#b3aea2', -7, -676, 14, 676, .5) + rect(INK, -36, -652, 72, 7, .4) + rect(INK, -28, -620, 56, 7, .4) + WIRES.map(([x, y]) => rect(WHITE, x - 3, -y - 12, 6, 9, .3)).join('')
-  + (box ? rect('#8b867b', 8, -590, 34, 52, .6) + rect(INK, 12, -598, 5, 9, .2) + rect(INK, 31, -598, 5, 9, .2) + rect(INK, -8, -572, 18, 5, .2) : '')
-const sneaker = (c) => shape(c, 'M-9 0H9L11 20C22 26 34 28 36 38V42H-11z') + shape(WHITE, 'M-12 40H37V47Q36 50 32 50H-8Q-12 50 -12 46z') + shape(WHITE, 'M25 29C32 31 36 34 36 40H22z') + line(WHITE, 2.6, 'M4 12L13 8M7 19L17 14M13 25L22 19')
-export const SNEAKERS = () => line(INK, 2.6, 'M-1 0C-8 18 -14 30 -13 44M1 0C6 24 14 40 15 62') + `<g transform="translate(-14 42) rotate(66)">${sneaker(RED)}</g><g transform="translate(16 60) rotate(48)">${sneaker(RED)}</g>`
+/* ---------- power lines: concrete posts, two thin cables, and a pair of white sneakers thrown over one ---------- */
+export const WIRES = [[-22, 640], [22, 640]] // where each cable is held
+export const pylon = () => rect('#b3aea2', -5, -664, 10, 664, .5) + rect('#8b867b', -28, -644, 56, 6, .4)
+const sneaker = `<path fill="${WHITE}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" d="M-9 0H9L11 20C22 26 34 28 36 38V48H-11z"/>` + line(INK, 2, 'M-10 41H35M5 13L12 10M8 20L16 16')
+export const SNEAKERS = () => `<g transform="scale(.5)">${line(INK, 2, 'M-1 0C-8 18 -14 30 -13 44M1 0C6 24 14 40 15 62')}<g transform="translate(-14 42) rotate(66)">${sneaker}</g><g transform="translate(16 60) rotate(48)">${sneaker}</g></g>`
 
-/* ---------- painted skirtings, as in the towns of Antioquia: each one tells what its house is about ---------- */
-const petal = (c, n, a, b) => each(n, (i) => `<ellipse cy="${-a}" rx="${b}" ry="${a * .72}" fill="${c}" transform="rotate(${i * 360 / n})"/>`)
-const MOTIFS = { // drawn around 0, 0, within 17 on each side
-  window: (c) => `<path fill="none" stroke="${c}" stroke-width="3" d="M-12 15V-5A12 12 0 0 1 12 -5V15zM0 -17V15M-12 2H12"/>`,
-  heart: (c) => shape(c, 'M0 15C-18 2 -17 -13 -8 -13C-3 -13 0 -9 0 -6C0 -9 3 -13 8 -13C17 -13 18 2 0 15z'),
-  pulse: (c) => line(c, 3.5, 'M-17 2H-8L-3 -13L4 14L8 2H17'),
-  drop: (c) => shape(c, 'M0 -17C10 -4 13 2 13 6A13 11 0 0 1 -13 6C-13 2 -10 -4 0 -17z'),
-  waves: (c) => [-9, 1, 11].map((y) => line(c, 3.5, `M-17 ${y}q8.5 -9 17 0t17 0`)).join(''),
-  orange: (c) => dot(c, 0, 3, 13) + shape(MIST, 'M0 -9C2 -18 12 -18 15 -15C12 -8 5 -7 0 -9z'),
-  tag: (c) => shape(c, 'M-15 -12H4L16 1L4 14H-15z') + dot(INK, 5, 1, 3),
-  circle: (c) => dot(c, 0, 0, 14), square: (c) => rect(c, -13, -13, 26, 26, .6), triangle: (c) => poly(c, [[0, -15], [16, 13], [-16, 13]], .6),
-  book: (c) => shape(c, 'M-17 -11Q-8 -15 -1.5 -10V13Q-8 8 -17 12zM17 -11Q8 -15 1.5 -10V13Q8 8 17 12z'),
-  code: (c) => line(c, 4, 'M-7 -10L-16 0L-7 10M7 -10L16 0L7 10M3 -13L-3 13'),
-  star: (c) => poly(c, Array.from({ length: 10 }, (_, i) => { const a = (i / 5 - .5) * Math.PI, q = i % 2 ? 7 : 17; return [Math.cos(a) * q, Math.sin(a) * q + 1] }), .4),
-  flower: (c) => petal(c, 6, 10, 5) + dot(WHITE, 0, 0, 4.5),
-  bird: (c) => shape(c, 'M-17 -6C-9 -8 -5 -3 -1 -1C1 -12 8 -15 15 -12L17 -8L12 -7C11 6 2 13 -8 11L-14 15L-12 7C-15 3 -13 -2 -17 -6z'),
-}
-// [height of the band, panels, line above it, motifs in turn]
-const SKIRTS = {
-  ventanilla: [62, [RED, DARKRED], YELLOW, [['window', YELLOW], ['flower', WHITE]]],
-  senselife: [52, [BLUE, NAVY], RED, [['heart', RED], ['pulse', WHITE]]],
-  aquanova: [62, [TEAL, DEEP], YELLOW, [['drop', WHITE], ['waves', MIST]]],
-  posya: [52, [DARKRED, RED], WHITE, [['orange', YELLOW], ['tag', WHITE]]],
-  taller: [62, [NAVY, BLUE], WHITE, [['circle', RED], ['square', YELLOW], ['triangle', CLAY]]],
-  uifce: [44, [DEEP, TEAL], RED, [['code', WHITE], ['book', YELLOW]]],
-  cewas: [62, [DARKRED, RED], WHITE, [['waves', MIST], ['drop', WHITE]]],
-  professionals: [52, [BLUE, NAVY], RED, [['star', YELLOW], ['flower', WHITE]]],
-  contest: [52, [NAVY, BLUE], YELLOW, [['code', WHITE], ['star', YELLOW]]],
-  hackathon: [52, [DARKRED, RED], WHITE, [['bird', YELLOW], ['star', WHITE]]],
-  contacto: [62, [BLUE, NAVY], YELLOW, [['flower', YELLOW], ['bird', WHITE]]],
-}
-const skirt = ([h, panels, trim, motifs]) => each(7, (i) => { const [m, c] = motifs[i % motifs.length], w = 328 / 7; return rect(panels[i % 2], 6 + i * w, 600 - h, w + .5, h, .3) + `<g transform="translate(${6 + (i + .5) * w} ${600 - h / 2 + 2}) scale(${(h - 14) / 38})">${MOTIFS[m](c)}</g>` }) + rect(trim, 6, 598 - h, 328, 5, .4)
-// What people leave by the wall: pots, a cat, a sleeping dog.
+/* ---------- what people leave by the wall: pots, two cats, a sleeping dog ---------- */
 const pot = (x, k, petals, heart) => flowers(x, 600 - 26 * k, k, petals, heart)
 const cat = (x) => `<g transform="translate(${x} 600)">${line(INK, 6, 'M14 -4C30 -4 30 -22 24 -30')}${shape(INK, 'M-15 0C-17 -22 -10 -32 -8 -38C-14 -44 -13 -56 -13 -62L-5 -56H5L13 -62C13 -56 14 -44 8 -38C10 -32 19 -22 17 0z')}${dot(YELLOW, -5, -48, 2.4)}${dot(YELLOW, 5, -48, 2.4)}</g>`
 const dog = (x) => `<g transform="translate(${x} 600)">${line(STONE, 7, 'M44 -6C58 -6 60 -14 56 -20')}${shape(STONE, 'M-30 0C-34 -26 -4 -34 16 -32C40 -30 50 -16 48 0z')}${shape(STONE, 'M-54 0C-60 -14 -46 -30 -30 -28C-16 -26 -14 -8 -20 0z')}${shape(EARTH, 'M-34 -28C-22 -32 -14 -20 -18 -8C-26 -8 -32 -18 -34 -28z')}${dot(INK, -55, -5, 4)}${line(INK, 2.2, 'M-46 -14q4 3 8 0')}</g>`
@@ -113,8 +80,7 @@ const BY_THE_WALL = {
   taller: () => pot(306, 1.05, RED), uifce: () => pot(36, .95, YELLOW, RED) + pot(306, .95, RED), cewas: () => pot(44, 1.05, YELLOW, RED),
   professionals: () => pot(36, .95, RED), contest: () => cat(48), hackathon: () => pot(304, .95, WHITE, RED), contacto: () => pot(66, 1.1, RED) + pot(276, 1.1, YELLOW, RED),
 }
-// Paints the skirting right over the wall, behind doors and benches, which is why the wall comes first in every house.
-export const decorate = (key, art) => () => art().replace(/^(<polygon[^>]*>){2}/, (walls) => walls + skirt(SKIRTS[key])) + (BY_THE_WALL[key]?.() ?? '')
+export const decorate = (key, art) => () => art() + (BY_THE_WALL[key]?.() ?? '')
 
 /* ---------- a TransMilenio in three sections, 860 x 200, heading right ---------- */
 const glass = (x, n) => each(n, (i) => rect(INK, x + i * 46, 48, 41, 54, .6) + shape('#ffffff22', `M${x + i * 46 + 8} 50h14l-14 48h-6z`))

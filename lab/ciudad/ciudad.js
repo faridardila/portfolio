@@ -132,7 +132,7 @@ const MONSERRATE = (() => {
 const sheet = (inner, id = '') => `<svg class="capa"${id}>${inner}</svg>`
 svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${MONSERRATE}</g><g id="fondo-ciudad">${SKYLINE.map((b) => `<g class="edificio">${b.art()}</g>`).join('')}</g>`) + sheet(`${piece(2)}<rect id="avenida" fill="#6d665c"/>`)
   + `<div class="capa" id="avenida-viva" aria-hidden="true"></div>` + sheet(`<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>
-  <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}<g id="luz"><path fill="none" stroke="${INK}" stroke-width="1.6"/>${PYLONS.map((_, i) => `<g class="torre-luz">${pylon(i % 3 === 2)}</g>`).join('')}<g class="zapatos">${SNEAKERS()}</g><g class="zapatos">${SNEAKERS()}</g></g>${TREES.map((t) => `<g class="arbol">${t.k === 'palm' ? palm() : guayacan()}</g>`).join('')}</g>
+  <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}<g id="luz"><path fill="none" stroke="${INK}" stroke-width="1.1" opacity=".4"/>${PYLONS.map(() => `<g class="torre-luz">${pylon()}</g>`).join('')}<g class="zapatos">${SNEAKERS()}</g></g>${TREES.map((t) => `<g class="arbol">${t.k === 'palm' ? palm() : guayacan()}</g>`).join('')}</g>
   <g id="tiendas">${shops.map((q) => `<g class="tienda">${SHOPS[q.key]()}</g>`).join('')}</g>
   <g id="paredes">${[3, 4, 5, 6].map(piece).join('')}</g>
   <g id="retrato" clip-path="url(#corte)"><image href="../img/portrait.webp"/></g>
@@ -227,14 +227,12 @@ function measure() {
   const at = W * (wide ? .72 : .88), clear = at - pan * .03 - 215 * s > title.offsetLeft + title.offsetWidth
   plan.tower = [at, Math.max(0, (clear ? 66 : under + 14) - (ground - 920 * s))]
   for (const [k, v] of Object.entries({ x: -W * 2, y: ground - 34 * s, width: W * 6, height: 40 * s })) svg.querySelector('#avenida').setAttribute(k, v)
-  // Every cable hangs a little between two posts. The sneakers hang from the lowest one.
+  // Every cable hangs a little between two posts. The sneakers hang over the first gap.
   const spots = PYLONS.map((f) => f()), sag = 46
   svg.querySelector('#luz > path').setAttribute('d', spots.slice(1).map((b, i) => WIRES.map(([dx, y]) => { const a = spots[i], top = ground - y * s; return `M${(a + dx * s).toFixed(1)} ${top.toFixed(1)}Q${((a + b) / 2 + dx * s).toFixed(1)} ${(top + sag * 2 * s).toFixed(1)} ${(b + dx * s).toFixed(1)} ${top.toFixed(1)}` }).join('')).join(''))
   svg.querySelectorAll('.torre-luz').forEach((el, i) => el.setAttribute('transform', `translate(${spots[i].toFixed(1)} ${ground}) scale(${s})`))
-  svg.querySelectorAll('.zapatos').forEach((el, i) => {
-    const x = i ? G[3].x1 + w * .66 : G[0].houses[1].x + w * 1.29, k = spots.findIndex((q) => q > x), t = (x - spots[k - 1]) / (spots[k] - spots[k - 1])
-    el.setAttribute('transform', `translate(${(x + WIRES[2][0] * s).toFixed(1)} ${(ground - (WIRES[2][1] - sag * 4 * t * (1 - t)) * s).toFixed(1)}) scale(${s})`)
-  })
+  const shoes = G[0].houses[1].x + w * 1.27, next = spots.findIndex((q) => q > shoes), t = (shoes - spots[next - 1]) / (spots[next] - spots[next - 1])
+  svg.querySelector('.zapatos').setAttribute('transform', `translate(${(shoes + WIRES[0][0] * s).toFixed(1)} ${(ground - (WIRES[0][1] - sag * 4 * t * (1 - t)) * s).toFixed(1)}) scale(${s})`)
   // The rest of the city leaves room for the tower and for Monserrate.
   plan.city = SKYLINE.map((b) => {
     if (b.near !== undefined) return at + b.near * s
