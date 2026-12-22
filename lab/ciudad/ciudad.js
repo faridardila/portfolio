@@ -138,7 +138,7 @@ function measure() {
   settled = false
   W = innerWidth; H = $('#medida').clientHeight // the height with the browser's bars in view, so nothing jumps when they hide
   const wide = W > 820, key = wide ? 'wide' : 'tall', [nw, nh, head] = STAGE[key]
-  const intro = H - $('#intro').offsetTop + (wide ? 34 : 24)
+  const intro = H - $('#intro').offsetTop + (wide ? Math.min(84, H * .085) : Math.min(56, H * .06))
   // The name fills the space between the menu and the introduction.
   u = Math.min((W - (wide ? 100 : 36)) / nw, (H - 74 - intro) / (nh + head))
   ox = (W - nw * u) / 2; oy = 74 + head * u + Math.max(0, H - 74 - intro - (nh + head) * u) / 2
@@ -444,7 +444,7 @@ svg.addEventListener('click', (e) => {
 function speak(lang) {
   const t = TEXTS[lang]
   document.documentElement.lang = lang
-  for (const el of document.querySelectorAll('[data-text]')) el.textContent = t[el.dataset.text]
+  for (const el of document.querySelectorAll('[data-text]')) el.innerHTML = t[el.dataset.text] // our own words, some of them in bold
   G.forEach((g, i) => {
     $('#menu').children[i].textContent = t.groups[i]
     postes[i].querySelector('.calle').textContent = t.groups[i].toLocaleUpperCase(lang)

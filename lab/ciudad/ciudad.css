@@ -27,7 +27,13 @@ a { color: inherit; }
 .papel { filter: drop-shadow(0 2px 2px #0005); }
 #lienzo a:focus-visible { outline: 4px solid var(--ink); outline-offset: -8px; }
 #lienzo a:hover .fachada { filter: brightness(1.08); }
-#intro { position: absolute; left: clamp(18px, 4vw, 60px); right: clamp(18px, 4vw, 60px); bottom: calc(var(--barras) + clamp(20px, 4.5svh, 44px)); display: grid; grid-template-columns: minmax(0, 46em) auto; justify-content: space-between; gap: 18px clamp(24px, 4vw, 64px); align-items: end; font-size: clamp(16px, 1.4vw, 21px); text-wrap: pretty; }
+#intro { position: absolute; left: clamp(18px, 4vw, 60px); right: clamp(18px, 4vw, 60px); bottom: calc(var(--barras) + clamp(20px, 4.5svh, 44px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px clamp(32px, 5vw, 90px); align-items: start; font-size: clamp(17px, 1.35vw, 21px); text-wrap: pretty; }
+#intro > div { max-width: 34em; } #intro b { font-weight: 800; }
+.oficio { font-size: clamp(29px, 3.7vw, 58px); font-weight: 800; letter-spacing: -.035em; line-height: 1.04; text-wrap: balance; }
+.cv { margin-top: 22px; background: var(--ink); color: var(--white); } .cv:hover { background: var(--deep); border-color: var(--deep); }
+/* A diagonal arrow on every button that opens another tab. */
+.boton[target=_blank]::after { content: ''; width: 13px; height: 13px; margin-left: 11px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M1.5 11.5L11 2M3.5 1.5h8v8' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .2s; }
+.boton[target=_blank]:hover::after { transform: translate(2px, -2px); }
 .boton { display: inline-flex; align-items: center; justify-self: start; min-height: 48px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 6px; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .boton:hover { background: var(--ink); color: var(--white); }
 #llegada { position: absolute; left: clamp(18px, 4vw, 60px); top: clamp(72px, 11svh, 110px); opacity: 0; transition: visibility .2s; }

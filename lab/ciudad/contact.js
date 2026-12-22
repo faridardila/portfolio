@@ -27,4 +27,4 @@ export const CONTACT = {
 }
 const EMAIL = 'faridardila22@gmail.com'
 export const card = (t, cv) => `<h2>${t.talk}</h2><div class="correo"><a href="mailto:${EMAIL}">${EMAIL}</a><button class="boton copiar" type="button" data-copy="${EMAIL}" data-done="${t.copied}">${t.copy}</button><span class="sr" role="status"></span></div>
-  <div class="acciones"><a class="boton" href="https://www.linkedin.com/in/faridardila/" target="_blank" rel="noopener">LinkedIn</a><a class="boton" href="https://github.com/faridardila" target="_blank" rel="noopener">GitHub</a><a class="boton" href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener">${cv}</a></div>`
+  <div class="acciones"><a class="boton" href="https://www.linkedin.com/in/faridardila/" target="_blank" rel="noopener" aria-describedby="pestana">LinkedIn</a><a class="boton" href="https://github.com/faridardila" target="_blank" rel="noopener" aria-describedby="pestana">GitHub</a><a class="boton" href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener" aria-describedby="pestana">${cv}</a></div>`

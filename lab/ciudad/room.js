@@ -52,7 +52,7 @@ function fill(i) {
   $('.ficha').innerHTML = `<h2 lang="${h.lang ?? 'es'}" translate="no">${h.name}</h2>` + (story ? `<p class="cargo">${story.role}</p><p class="nota">${story.when}<br>${story.where}</p>
     <ul>${story.did.map((d) => `<li>${d}</li>`).join('')}</ul><div class="acciones">${onwards}</div>` : `<p>${t.about[h.scene]}</p>
     ${first ? `<dl>${t.facts.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="nota">${t.note}</p>` : `<p class="nota">${t.built} ${look.built}</p>`}
-    <div class="acciones"><a class="boton" href="${look.link}" target="_blank" rel="noopener">${first ? t.read : t.code}</a>${onwards}</div>`)
+    <div class="acciones"><a class="boton" href="${look.link}" target="_blank" rel="noopener" aria-describedby="pestana">${first ? t.read : t.code}</a>${onwards}</div>`)
 }
 function portal(old) {
   const t = TEXTS[document.documentElement.lang].room
