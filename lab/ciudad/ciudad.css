@@ -46,11 +46,9 @@ a { color: inherit; }
 #llegada { position: absolute; left: clamp(18px, 4vw, 60px); max-width: calc(100% - 36px); text-wrap: balance; top: clamp(72px, 11svh, 110px); opacity: 0; transition: visibility .2s; }
 .titulo { font-size: clamp(38px, 5.4vw, 80px); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-bottom: 10px; }
 
-/* The things between the houses, and the note that says what they mean. */
-.cosa { cursor: pointer; outline-offset: 4px; } .cosa:focus-visible { outline: 4px solid var(--ink); }
-#nota { position: absolute; top: 0; left: 0; z-index: 2; width: max-content; max-width: 250px; padding: 10px 14px; background: var(--white); border: 2px solid var(--ink); border-radius: 6px; font-size: 17px; font-weight: 700; line-height: 1.3; text-wrap: balance; pointer-events: none; }
-#nota[hidden] { display: none; }
-#nota::after { content: ''; position: absolute; left: var(--punta); bottom: -9px; width: 14px; height: 14px; background: var(--white); border: solid var(--ink); border-width: 0 2px 2px 0; transform: translateX(-50%) rotate(45deg); }
+/* The avenue behind the houses: buses and flags are small pictures of their own, so moving them costs little. */
+#avenida-viva { overflow: visible; pointer-events: none; } #avenida-viva svg { position: absolute; display: block; overflow: visible; }
+.torre, .edificio { transition: opacity .3s; } .cerca .sin-torre .edificio { opacity: 0; }
 
 /* Up close: the houses of one street fill the screen. The drawing behind moves with the same camera. */
 .cerca { overflow: hidden; }
@@ -65,7 +63,7 @@ a { color: inherit; }
 #cerca[hidden] { display: none; }
 #street { position: absolute; inset: 0; display: flex; align-items: flex-end; transform-origin: 0 0; overflow: auto hidden; scroll-snap-type: x proximity; scrollbar-width: none; touch-action: pan-x; overscroll-behavior: contain; }
 #street::before, #street::after { content: ''; flex: none; width: var(--pad); height: 1px; }
-#cerca .house { width: var(--hw); height: auto; margin: 0 0 var(--suelo); scroll-snap-align: center; cursor: pointer; } #cerca .house ~ .house { margin-left: var(--entre); }
+#cerca .house { width: var(--hw); height: auto; margin: 0 0 var(--suelo); scroll-snap-align: center; cursor: pointer; }
 #cerca .plate { opacity: 0; transition: opacity .3s; } #cerca.lista .plate { opacity: 1; }
 #casa-uifce .plate, #casa-cewas .plate, #casa-contacto .plate, #casa-taller .plate { display: none; } /* their name is already on the street */
 #casa-contacto .window { left: 29.41%; width: 41.18%; height: 53%; background: none; } #casa-contacto :is(.scene, .glass) { display: none; }
