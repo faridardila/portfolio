@@ -42,8 +42,8 @@
 /* The workshop: six tools on a rack under the window. */
 .taller .cambio { height: auto; margin-top: 16px; }
 .tablero { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding-top: 10px; border-top: 10px solid #c4622d; }
-#cuarto .tablero button { display: grid; grid-template-columns: 100%; align-content: start; justify-items: center; gap: 6px; padding: 8px 2px; border: 2px solid transparent; border-radius: 6px; font-size: 15px; line-height: 1.2; }
-.tablero svg { width: 48px; max-width: 100%; padding: 5px; background: #fbfaf6; border-radius: 6px; }
+#cuarto .tablero button { display: grid; align-content: start; justify-items: center; gap: 6px; padding: 8px 2px; border: 2px solid transparent; border-radius: 6px; font-size: 15px; line-height: 1.2; }
+.tablero svg { width: 44px; padding: 5px; background: #fbfaf6; border-radius: 6px; }
 #cuarto .tablero button:hover { border-color: #ffffff80; } #cuarto .tablero [aria-pressed=true] { background: #ffd84d; color: #141414; border-color: #ffd84d; }
 .ficha .metodo { font-weight: 700; }
 .paso { margin-top: 28px; padding-top: 24px; border-top: 2px solid #ffffff59; min-height: 300px; }
