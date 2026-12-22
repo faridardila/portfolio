@@ -110,14 +110,17 @@ const MONSERRATE = (() => {
     + `<path stroke="${INK}" stroke-width="1.8" d="M0 -89V-101M-4 -97H4"/>` + arch(0, 4, 9, 19) + `<circle cy="-26" r="3.6" fill="${INK}"/>`
     + bush(-37, 5, 8, TEAL) + bush(-26, 7, 6, DEEP) + bush(37, 5, 8, DEEP) + bush(26, 7, 6, TEAL)
 })()
-svg.innerHTML = `<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>${piece(0)}${piece(1)}<g id="iglesia">${MONSERRATE}</g>${piece(2)}
+// Four sheets, one over the other. Once the street is built, walking only slides them, which any phone can do smoothly.
+const sheet = (inner, id = '') => `<svg class="capa"${id}>${inner}</svg>`
+svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${MONSERRATE}</g>`) + sheet(piece(2)) + sheet(`<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>
   <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}${greenery}</g>
   <g id="paredes">${[3, 4, 5, 6].map(piece).join('')}</g>
   <g id="retrato" clip-path="url(#corte)"><image href="../img/portrait.webp"/></g>
   <g id="casas">${all.map((h) => { const inner = `<g class="fachada">${h.art()}</g>`; return `<g class="casa" data-key="${h.key}">${h.href ? `<a href="${h.href}" aria-label="${h.name}">${inner}</a>` : inner}</g>` }).join('')}</g>
   ${piece(9)}<g id="anden"><rect fill="${STONE}"/><rect fill="url(#adoquin)"/></g>${piece(8)}${piece(7)}
   <g id="cuerda"><path fill="none" stroke="${INK}" stroke-width="2.5"/>${['../letter/photo-1.jpg', '../letter/photo-2.jpg'].map((f) => `<g class="foto papel"><rect x="-31" width="62" height="70" fill="#fff"/><image href="${f}" x="-26" y="5" width="52" height="50" preserveAspectRatio="xMidYMid slice"/><rect x="-3" y="-7" width="6" height="14" fill="${RED}"/></g>`).join('')}</g>
-  <g id="postes">${signs}</g>`
+  <g id="postes">${signs}</g>`)
+const sheets = [...svg.children].map((el, i) => [el, [0, .03, .06, 1][i]]) // how fast each one passes by
 const polys = PIECES.map((_, i) => svg.querySelector(`[data-piece="${i}"]`))
 polys[PIECES.findIndex((q) => q.to === 'sun')].classList.add('sol')
 const casas = [...svg.querySelectorAll('.casa')], arboles = [...svg.querySelectorAll('.arbol')], postes = [...svg.querySelectorAll('.poste')], hitos = [...svg.querySelectorAll('.hito')], fotos = [...svg.querySelectorAll('.foto')]
@@ -133,7 +136,8 @@ const hill = (x0, x1, base, tops) => { // smooth ridge through a few tops
   return [...pts, [x1, base], [x0, base]]
 }
 function measure() {
-  W = innerWidth; H = $('#escena').clientHeight
+  settled = false
+  W = innerWidth; H = $('#medida').clientHeight // the height with the browser's bars in view, so nothing jumps when they hide
   const wide = W > 820, key = wide ? 'wide' : 'tall', [nw, nh, head] = STAGE[key]
   const intro = H - $('#intro').offsetTop + (wide ? 34 : 24)
   // The name fills the space between the menu and the introduction.
@@ -155,7 +159,7 @@ function measure() {
   streetW = Math.max(x + w * EDGE, (l + c) / 2 + W / 2 + w * .3)
   pan = Math.max(0, streetW - W); morph = H * 1.5
   $('#viaje').style.height = `${H + morph + H * .2 + pan + H * .3}px`
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  for (const [el] of sheets) for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, width: W, height: H })) el.setAttribute(k, v)
 
   const px = ([x, y, pw, ph]) => [ox + x * u, oy + y * u, pw * u, ph * u]
   const local = (key, pts) => { const h = all.find((q) => q.key === key); return pts.map(([x, y]) => [h.x + x * s, ground + (y - 600) * s]) }
@@ -170,7 +174,7 @@ function measure() {
     ventanilla: local('ventanilla', BODY.ventanilla), aquanova: local('aquanova', BODY.aquanova), posya: local('posya', BODY.posya), taller: local('taller', BODY.taller),
     post: box(G[1].x0 - POST * w - 4, ground - plan.tall, 8, plan.tall),
     bench: bench(g1 - w * .16, ground, w * .38, 62 * s),
-    road: box(-30, ground, W * 1.4, H - ground + 30),
+    road: box(-30, ground, W * 1.4, H - ground + 160),
   }
   PIECES.forEach((p, i) => { from[i] = resample(SHAPES[p.shape](px(p[key]))); to[i] = resample(targets[p.to]) })
 
@@ -189,7 +193,7 @@ function measure() {
     el.querySelector('.filo').setAttribute('width', text + 66)
     el.querySelector('.flecha').setAttribute('transform', `translate(${text + 44} 30) rotate(45)`)
   })
-  for (const el of svg.querySelectorAll('#anden rect')) for (const [k, v] of Object.entries({ x: -W * 2, y: ground, width: W * 5, height: H })) el.setAttribute(k, v)
+  for (const el of svg.querySelectorAll('#anden rect')) for (const [k, v] of Object.entries({ x: -W * 2, y: ground, width: streetW + W * 4, height: H })) el.setAttribute(k, v)
   svg.querySelector('#anden rect').setAttribute('height', 13)
   const L = G[3], a = [L.x1 - 6 * s, ground - 420 * s], b = [G[4].x0 - POST * w, ground - 330 * s]
   // The photos of the wins hang between their house and the next lamp post.
@@ -209,20 +213,22 @@ const ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const pop = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2)
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
 const blend = (a, b, t) => `rgb(${hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t))})`
+let settled = false, current
 function render() {
   const y = scrollY
   let p = clamp(y / morph)
   if (still.matches) p = p > .35 ? 1 : 0
-  const walk = strolled()
+  if (p === 1 && settled) return stroll()
+  settled = p === 1
   PIECES.forEach((q, i) => {
-    const t = ease(clamp((p - .06 - q.at * .5) / .56)), a = from[i], b = to[i], shift = q.world ? walk : q.to === 'farHill' ? walk * .03 : q.to === 'nearHill' ? walk * .06 : 0
+    const t = ease(clamp((p - .06 - q.at * .5) / .56)), a = from[i], b = to[i]
     // On the way, a piece tips over a little, as paper does.
     const swing = q.to === 'road' ? 0 : Math.sin(t * Math.PI) * (i % 2 ? .22 : -.22), c = Math.cos(swing), n = Math.sin(swing)
     let cx = 0, cy = 0
     const pts = a.map(([ax, ay], k) => { const v = [ax + (b[k][0] - ax) * t, ay + (b[k][1] - ay) * t]; cx += v[0]; cy += v[1]; return v })
     cx /= N; cy /= N
     const rough = 1 - t * .75
-    polys[i].setAttribute('points', pts.map(([vx, vy], k) => { const dx = vx - cx, dy = vy - cy; return `${(cx + dx * c - dy * n - shift + wobble[i][k][0] * rough * .5).toFixed(1)},${(cy + dx * n + dy * c + wobble[i][k][1] * rough * .5).toFixed(1)}` }).join(' '))
+    polys[i].setAttribute('points', pts.map(([vx, vy], k) => { const dx = vx - cx, dy = vy - cy; return `${(cx + dx * c - dy * n + wobble[i][k][0] * rough * .5).toFixed(1)},${(cy + dx * n + dy * c + wobble[i][k][1] * rough * .5).toFixed(1)}` }).join(' '))
     polys[i].setAttribute('fill', q.end ? blend(q.color, q.end, clamp((t - .45) / .45)) : q.color)
   })
   // The portrait steps down behind the arch before the arch leaves.
@@ -230,37 +236,35 @@ function render() {
   svg.querySelector('#retrato').firstElementChild.setAttribute('y', face.y + bow * face.h * 1.05)
   svg.querySelector('#retrato').style.display = bow === 1 ? 'none' : ''
 
-  // Only what is on screen gets drawn.
-  // Up close, the camera also shows what stands outside the screen.
-  const beyond = close === null ? 0 : W * 2, seen = (x, reach) => x + reach > -beyond && x - reach < W + beyond
+  // While the street is being built, what stands further along can wait.
+  const inReach = (x) => settled || x - w < W
   const grown = new Set(['ventanilla', 'aquanova', 'posya', 'taller'])
   all.forEach((h, i) => {
     const el = casas[i], own = grown.has(h.key), t = own ? clamp((p - .84) / .07) : clamp((p - .74 - (i % 4) * .025) / .15)
-    el.style.visibility = t > 0 && seen(h.x + w / 2 - walk, w) ? 'visible' : 'hidden'
+    el.style.visibility = t > 0 && inReach(h.x) ? 'visible' : 'hidden'
     el.style.opacity = own ? t : 1
-    el.setAttribute('transform', `translate(${(h.x - walk).toFixed(1)} ${ground}) scale(${s} ${(own ? s : s * pop(t)).toFixed(4)}) translate(0 -600)`)
+    el.setAttribute('transform', `translate(${h.x.toFixed(1)} ${ground}) scale(${s} ${(own ? s : s * pop(t)).toFixed(4)}) translate(0 -600)`)
   })
   const rise = (k) => pop(clamp((p - .72 - k * .02) / .16))
   arboles.forEach((el, i) => {
     const gap = Math.floor(i / 2) + 1, k = s * (i % 2 ? .95 : 1), x = plan[`gap${gap}`] + (i % 2 ? .03 : -.34) * w
-    el.style.display = seen(x - walk, w) ? '' : 'none'
-    el.setAttribute('transform', `translate(${(x - walk).toFixed(1)} ${ground}) scale(${k} ${(k * rise(gap)).toFixed(4)})`)
+    el.style.display = inReach(x) ? '' : 'none'
+    el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${k} ${(k * rise(gap)).toFixed(4)})`)
   })
   hitos.forEach((el, i) => {
-    const x = G[LANDMARKS[i].group].x1 - w * .5 - walk
-    el.style.display = seen(x, w) ? '' : 'none'
+    const x = G[LANDMARKS[i].group].x1 - w * .5
+    el.style.display = inReach(x) ? '' : 'none'
     el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${s} ${(s * rise(i + 1)).toFixed(4)})`)
   })
   const late = clamp((p - .86) / .1)
-  svg.querySelector('#iglesia').setAttribute('transform', `translate(${(plan.church[0] - walk * .03).toFixed(1)} ${plan.church[1] + 2 - (1 - pop(late)) * -60}) scale(${W > 820 ? .52 : .42})`)
+  svg.querySelector('#iglesia').setAttribute('transform', `translate(${plan.church[0].toFixed(1)} ${plan.church[1] + 2 - (1 - pop(late)) * -60}) scale(${W > 820 ? .52 : .42})`)
   svg.querySelector('#iglesia').style.opacity = late > 0 ? 1 : 0
   svg.querySelector('#cuerda').style.opacity = late
-  svg.querySelector('#cuerda').setAttribute('transform', `translate(${(-walk).toFixed(1)} 0)`)
   fotos.forEach((el, i) => el.setAttribute('transform', `translate(${plan.fotos[i]}) rotate(${i ? 4 : -5}) scale(${s * 1.7})`))
   svg.querySelector('#anden').style.opacity = late
-  svg.querySelector('#adoquin').setAttribute('patternTransform', `translate(${(-walk).toFixed(1)} ${ground + 18})`)
+  svg.querySelector('#adoquin').setAttribute('patternTransform', `translate(0 ${ground + 18})`)
   postes.forEach((el, i) => {
-    const x = G[i].x0 - POST * w - walk, open = pop(clamp((p - .84 - i * .01) / .12)), up = plan.tall * rise(i)
+    const x = G[i].x0 - POST * w, open = pop(clamp((p - .84 - i * .01) / .12)), up = plan.tall * rise(i)
     const pole = el.querySelector('.palo'), top = ground - plan.tall
     if (pole) for (const [k, v] of Object.entries({ x: x - 4, y: ground - up, width: 8, height: Math.max(0, up) })) pole.setAttribute(k, v)
     el.querySelector('.farol').setAttribute('transform', `translate(${x.toFixed(1)} ${top.toFixed(1)}) scale(${(plan.lamp * open).toFixed(3)})`)
@@ -271,8 +275,18 @@ function render() {
   $('#intro').style.visibility = p > .13 ? 'hidden' : 'visible'
   $('#llegada').style.opacity = clamp((p - .88) / .1)
 
+  carryOn()
+  stroll()
+}
+// Along the street, only the sheets move.
+function stroll() {
+  const walk = strolled()
+  svg.classList.toggle('anda', settled && close === null)
+  for (const [el, pace] of sheets) el.style.transform = walk * pace ? `translate(${(-walk * pace).toFixed(2)}px, 0)` : ''
   // Which group is in the middle of the screen?
-  const here = p < .9 ? null : G.reduce((best, g) => (Math.abs((g.x0 + g.x1) / 2 - walk - W / 2) < Math.abs((best.x0 + best.x1) / 2 - walk - W / 2) ? g : best)).id
+  const far = (g) => Math.abs((g.x0 + g.x1) / 2 - walk - W / 2), here = close !== null ? group.id : settled ? G.reduce((best, g) => (far(g) < far(best) ? g : best)).id : null
+  if (here === current) return
+  current = here
   for (const a of $('#menu').children) a.dataset.id === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
 }
 
@@ -287,11 +301,12 @@ $('#menu').addEventListener('click', (e) => {
   stepBack(true)
   go(seat((g.x0 + g.x1) / 2))
 })
-const street = $('#street')
+const street = $('#street'), backdrop = $('.fondo')
 let windows = [], group = G[0]
 function settleIn(g) { // the houses of this group, now with windows that open
   group = g
-  street.innerHTML = g.visits.map(houseHTML).join('')
+  street.replaceChildren(backdrop)
+  street.insertAdjacentHTML('beforeend', g.visits.map(houseHTML).join(''))
   windows = [...street.querySelectorAll('.window')]
   windows.forEach((win, i) => hang(win, g.visits[i].design, g.visits[i].version ?? 0))
   $('#cerca').setAttribute('aria-label', TEXTS[document.documentElement.lang].groups[G.indexOf(g)])
@@ -307,14 +322,22 @@ function shot() {
   const k = Math.min((wide ? W * .86 / n : W * .78) / w, (H - soil - top) / (towers ? 890 * s : plan.tall)), hw = w * k
   const pad = wide ? (W - hw * n) / 2 + hw * .06 : (W - hw) / 2
   svg.classList.toggle('torres', towers)
-  near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil}px`)
+  near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil + near.clientHeight - H}px`)
+  backdrop.style.width = `${Math.ceil(pad * 2 + hw * n)}px`
   const y = H - soil - k * ground
   // Monserrate steps aside when it would reach the hint.
   svg.classList.toggle('sin-iglesia', y + k * (plan.church[1] - 56) < (wide ? 104 : 186))
   return { k, x: pad - street.scrollLeft - k * (group.x0 - strolled()), y }
 }
 const frame = ({ k, x, y }) => `translate(${x}px, ${y}px) scale(${k})`
-const follow = () => { if (close === null) return; carryOn(); svg.style.transform = frame(shot()) }
+// Up close, the drawing lies on the same strip as the houses, so a swipe moves both as one.
+function join() {
+  const c = shot()
+  backdrop.append(svg)
+  svg.style.transform = frame({ ...c, x: c.x + street.scrollLeft })
+}
+const part = () => { $('#escena').prepend(svg); svg.style.transform = '' }
+const follow = () => { if (svg.parentElement === backdrop) join() }
 // The mountains and the road end just outside the screen. Up close, these carry them on, on both sides.
 const sides = ['farHill', 'nearHill', 'road'].map((to) => {
   const i = PIECES.findIndex((q) => q.to === to), el = document.createElementNS('http://www.w3.org/2000/svg', 'path')
@@ -324,18 +347,18 @@ const sides = ['farHill', 'nearHill', 'road'].map((to) => {
 })
 function carryOn() {
   for (const [i, el] of sides) {
-    if (PIECES[i].to === 'road') { el.setAttribute('d', close === null ? '' : `M${-W * 2} ${ground + 5}H${W * 3}V${H * 2}H${-W * 2}Z`); continue }
-    el.setAttribute('transform', `translate(${-strolled() * (PIECES[i].to === 'farHill' ? .03 : .06)} 0)`)
+    if (!settled) { el.setAttribute('d', ''); continue }
+    if (PIECES[i].to === 'road') { el.setAttribute('d', `M${-W * 2} ${ground + 5}H${streetW + W * 2}V${H * 2}H${-W * 2}Z`); continue }
     const pts = to[i], x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]))
     const edge = (x) => Math.min(...pts.filter((q) => Math.abs(q[0] - x) < 1).map((q) => q[1]))
     const side = (x, d) => { const y = edge(x), h = H * .07; return `M${x - d * 14} ${ground + 6}V${y}H${x}C${x + d * W * .3} ${y} ${x + d * W * .3} ${y + h} ${x + d * W * .6} ${y + h}S${x + d * W} ${y} ${x + d * W * 2} ${y}V${ground + 6}Z` }
-    el.setAttribute('d', close === null ? '' : side(x0, -1) + side(x1, 1) + `M${W / 2} ${ground + 6}v-16H${x0}v16ZM${W / 2} ${ground + 6}v-16H${x1}v16Z`)
+    el.setAttribute('d', side(x0, -1) + side(x1, 1) + `M${W / 2} ${ground + 6}v-16H${x0}v16ZM${W / 2} ${ground + 6}v-16H${x1}v16Z`)
   }
 }
 // The drawing and the houses on top of it share the same movement, so they look like one picture.
 async function zoom(back) {
-  const c = shot(), how = { duration: 760, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'both', direction: back ? 'reverse' : 'normal' }
   if (still.matches) return
+  const c = shot(), how = { duration: back ? 560 : 640, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both', direction: back ? 'reverse' : 'normal' }
   moving = [
     svg.animate([{ transform: 'translate(0px, 0px) scale(1)' }, { transform: frame(c) }], how),
     street.animate([{ transform: `translate(${-c.x / c.k}px, ${-c.y / c.k}px) scale(${1 / c.k})` }, { transform: 'translate(0px, 0px) scale(1)' }], how),
@@ -344,6 +367,8 @@ async function zoom(back) {
 }
 const rest = () => { for (const m of moving) m.cancel(); moving = [] }
 const center = (i) => { const h = windows[i].parentElement; street.scrollLeft = h.offsetLeft + h.offsetWidth / 2 - W / 2 }
+const visitHouse = (i) => { close = i; return enter(group.visits, i, () => windows[close].getBoundingClientRect()) }
+// One click: the camera walks up to the house and goes straight in.
 async function approach(g, i) {
   if (close !== null) return
   settleIn(g)
@@ -353,43 +378,40 @@ async function approach(g, i) {
   center(i)
   document.documentElement.classList.add('cerca')
   svg.inert = true
-  render()
-  carryOn()
   await zoom(false)
   if (close === null) return
-  follow()
+  stroll()
+  join()
   rest()
-  near.classList.add('lista')
   windows[i].focus({ preventScroll: true })
+  await visitHouse(i)
+  if (close !== null) near.classList.add('lista')
 }
 async function stepBack(at_once) {
   if (close === null) return
   const i = close
   near.classList.remove('lista')
   rest()
+  part()
   if (!at_once) await zoom(true)
   close = null
-  svg.style.transform = ''
-  render()
-  carryOn()
+  stroll()
   rest()
   near.hidden = true
   svg.inert = false
   document.documentElement.classList.remove('cerca')
   casas[all.indexOf(group.houses[i])].querySelector('a').focus({ preventScroll: true })
 }
-street.addEventListener('scroll', follow, { passive: true })
 near.addEventListener('click', (e) => {
   if (!near.classList.contains('lista')) return
   const house = e.target.closest('.house')
   if (!house) return stepBack()
-  close = windows.indexOf(house.querySelector('.window'))
-  enter(group.visits, close, () => windows[close].getBoundingClientRect())
+  visitHouse(windows.indexOf(house.querySelector('.window')))
 })
 // Scrolling on up or down goes back to the street, so nobody gets stuck here.
 near.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 30 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && near.classList.contains('lista')) stepBack() }, { passive: true })
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && near.classList.contains('lista') && !$('#cuarto').open) stepBack() })
-setUpRoom((i) => { close = i; center(i); follow(); return () => windows[i].getBoundingClientRect() })
+setUpRoom((i) => { close = i; center(i); return () => windows[i].getBoundingClientRect() })
 
 svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')
@@ -423,6 +445,6 @@ $('#idioma').addEventListener('change', (e) => speak(e.target.value))
 
 let queued = false
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render() }) } }, { passive: true })
-addEventListener('resize', measure)
+addEventListener('resize', () => { if (innerWidth !== W || $('#medida').clientHeight !== H) measure() }) // a phone's bars come and go: nothing to do then
 Promise.all(['700 19px Rethink', '700 36px Overpass'].map((f) => document.fonts.load(f))).then(measure)
 speak('en')
