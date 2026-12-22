@@ -206,7 +206,7 @@ function measure() {
   const title = $('#llegada')
   const under = title.offsetTop + title.offsetHeight
   svg.classList.toggle('bajo', ground - 890 * s < under)
-  svg.classList.toggle('tapada', plan.church[1] - 56 < under && plan.church[0] - 30 < title.offsetLeft + title.offsetWidth)
+  svg.classList.toggle('tapada', plan.church[1] - 56 < under && plan.church[0] - pan * .03 - 30 < title.offsetLeft + title.offsetWidth)
   render()
   follow()
 }
