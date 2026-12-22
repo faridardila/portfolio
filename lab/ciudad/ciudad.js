@@ -1,11 +1,12 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
-import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, plaque, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, plaque, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
 import { closed, opened } from './back.js'
 import { CONTACT } from './contact.js'
 import { JOBS } from './jobs.js'
 import { TEXTS } from './texts.js'
 import { WINS } from './wins.js'
+import { WORK } from './work.js'
 import { enter, setUpRoom } from './room.js'
 const $ = (s) => document.querySelector(s)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -20,9 +21,6 @@ const visit = (h) => ({ key: h.scene, name: h.name, art: () => built(h), href: `
 const greeting = (x, y, t, color, bg, lang) => `<a href="#" data-lang="${lang}" aria-label="${TEXTS[lang].lang}">` + rect(EARTH, x - 7, y - 7, 98, 114) + rect(bg, x, y, 84, 100) + `<text x="${x + 42}" y="${y + 72}" text-anchor="middle" font-family="Rethink" font-weight="800" font-size="62" fill="${color}">${t === 'Ğ' ? 'G' : t}</text>` + (t === 'Ğ' ? `<path fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x + 31} ${y + 11}q11 15 22 0"/>` : '') + '</a>'
 
 const ART = {
-  // The workshop: three basic shapes on the sign, a gate with bars, a bench.
-  taller: () => wall(BLUE, 176, NAVY) + rect(WHITE, 84, 216, 172, 54) + `<circle cx="118" cy="243" r="16" fill="${RED}"/>` + rect(BLUE, 155, 228, 30, 30, .8) + poly(EARTH, [[222, 226], [240, 259], [204, 259]], .8)
-    + rect(WHITE, 34, 288, 272, 312) + rect(INK, 48, 302, 244, 298) + bars('panels', 2, WHITE, INK, 62, 322, 216, 190) + rect(CLAY, 78, 540, 184, 16) + rect(CLAY, 96, 552, 14, 48) + rect(CLAY, 230, 552, 14, 48) + roof(84, 180, WHITE),
   idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, EARTH)
     + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88)
     + rect(WHITE, 24, 474, 188, 100) + `<rect x="30" y="480" width="176" height="88" rx="3" fill="none" stroke="${INK}" stroke-width="2.5"/><text class="cambia" text-anchor="middle" font-family="Overpass" font-weight="700" font-size="34" fill="${INK}"><tspan x="118" y="518"></tspan><tspan x="118" y="555"></tspan></text>`, // the sign explains the windows
@@ -36,7 +34,7 @@ const LANDMARKS = [
 ]
 const G = [
   { id: 'proyectos', visits: HOUSES, houses: HOUSES.map(visit) },
-  { id: 'taller', houses: [{ key: 'taller', art: ART.taller }, { key: 'idiomas', art: ART.idiomas }] },
+  { id: 'taller', visits: [WORK], houses: [visit(WORK), { key: 'idiomas', art: ART.idiomas }] },
   { id: 'experiencia', visits: JOBS, houses: JOBS.map(visit) },
   { id: 'logros', visits: WINS, houses: WINS.map(visit) },
   { id: 'contacto', visits: [CONTACT], houses: [visit(CONTACT)] },
@@ -453,8 +451,14 @@ setUpRoom((i) => {
   }
   close = i; center(i); return () => windows[i].getBoundingClientRect() }, (i) => {
   if (direct) drawn(i).querySelector('a').focus({ preventScroll: true })
-  else if (windows.length === 1) stepBack()
-}) // a house alone: straight back to the street
+  else if (windows.length === 1) return stepBack() // a house alone: straight back to the street
+}, async (key) => { // from one house to another, along the street
+  const g = G.find((q) => q.visits?.some((h) => h.scene === key)), i = g.visits.findIndex((h) => h.scene === key)
+  await stepBack()
+  go(seat(W > 820 ? (g.x0 + g.x1) / 2 : g.houses[i].x + w / 2))
+  await new Promise((done) => setTimeout(done, still.matches ? 150 : 1100))
+  approach(g, i)
+})
 
 svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')
@@ -476,8 +480,10 @@ function speak(lang) {
   })
   svg.querySelectorAll('.cambia tspan').forEach((el, i) => { el.textContent = t.sign[i] })
   try { localStorage.setItem('idioma', lang) } catch { /* no storage here: it lasts until the page closes */ }
-  CONTACT.name = t.groups[4]
-  svg.querySelector('[data-key=contacto] a').setAttribute('aria-label', CONTACT.name)
+  for (const [h, i] of [[WORK, 1], [CONTACT, 4]]) {
+    h.name = t.groups[i]
+    svg.querySelector(`[data-key=${h.scene}] a`).setAttribute('aria-label', h.name)
+  }
   $('#cerca').setAttribute('aria-label', t.groups[G.indexOf(group)])
   $('#menu').setAttribute('aria-label', t.menu)
   $('#idioma').setAttribute('aria-label', t.choose)

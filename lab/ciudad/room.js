@@ -5,6 +5,7 @@ import { closed, opened } from './back.js'
 import { openCase } from './case.js'
 import { card } from './contact.js'
 import { TEXTS } from './texts.js'
+import { WORK_TEXTS, rack, view, words } from './work.js'
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const LOOK = { // wall, base of the wall, window frame, text
@@ -17,6 +18,7 @@ const LOOK = { // wall, base of the wall, window frame, text
   professionals: { wall: YELLOW, base: BLUE, frame: WHITE, ink: INK },
   contest: { wall: BLUE, base: NAVY, frame: WHITE, ink: WHITE },
   hackathon: { wall: RED, base: DARKRED, frame: WHITE, ink: WHITE },
+  taller: { wall: BLUE, base: NAVY, frame: WHITE, ink: WHITE },
   contacto: { wall: WHITE, base: BLUE, frame: EARTH, ink: INK },
 }
 const room = document.createElement('dialog')
@@ -40,6 +42,13 @@ function fill(i) {
   shut(win, h)
   $('.cerrar').textContent = t.close
   room.classList.toggle('puerta', Boolean(h.inside))
+  room.classList.toggle('taller', h.scene === 'taller')
+  if (h.scene === 'taller') {
+    const w = WORK_TEXTS[document.documentElement.lang]
+    $('.cambio').innerHTML = rack(w)
+    $('.ficha').innerHTML = `<h2>${h.name}</h2><p class="metodo">${w.method}</p><div class="paso" aria-live="polite"></div>`
+    return step(0)
+  }
   if (h.inside) {
     $('.cambio').innerHTML = ''
     $('.scene').innerHTML = h.inside()
@@ -55,6 +64,13 @@ function fill(i) {
     <ul>${story.did.map((d) => `<li>${d}</li>`).join('')}</ul><div class="acciones">${onwards}</div>` : `<p class="cargo">${t.roles[h.scene]}</p><p>${t.about[h.scene]}</p>
     ${first ? `<dl>${t.facts.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="nota">${t.note}</p>` : `<p class="nota">${t.built} ${look.built}</p>`}
     <div class="acciones">${first ? `<button class="boton estudio" type="button">${t.read}</button>` : `<a class="boton" href="${look.link}" target="_blank" rel="noopener" aria-describedby="pestana">${t.code}</a>`}${onwards}</div>`)
+}
+// One step of the workshop: its tool lights up, the window shows it and the words tell it.
+function step(i) {
+  const w = WORK_TEXTS[document.documentElement.lang]
+  $('.scene').innerHTML = view(i, w.phases[i][2])
+  $('.paso').innerHTML = words(w, i)
+  for (const b of room.querySelectorAll('.tablero button')) b.setAttribute('aria-pressed', Number(b.dataset.step) === i)
 }
 function portal(old) {
   const t = TEXTS[document.documentElement.lang].room
@@ -112,7 +128,7 @@ async function leave() {
   settle()
   room.classList.remove('saliendo')
   document.documentElement.classList.remove('adentro')
-  left(now)
+  return left(now)
 }
 // Close the bars, change the house, open them again.
 async function walkOn(origins) {
@@ -141,7 +157,7 @@ async function copy(b) {
   b.textContent = $('.correo [role=status]').textContent = b.dataset.done
   setTimeout(() => { b.textContent = said }, 1800)
 }
-export function setUpRoom(origins, onLeave) {
+export function setUpRoom(origins, onLeave, goTo) {
   left = onLeave
   room.addEventListener('cancel', (e) => { e.preventDefault(); leave() })
   room.addEventListener('click', (e) => {
@@ -151,6 +167,12 @@ export function setUpRoom(origins, onLeave) {
     else if (b.classList.contains('estudio')) openCase()
     else if (b.classList.contains('siguiente')) walkOn(origins)
     else if (b.dataset.copy) copy(b)
+    else if (b.dataset.go) leave().then(() => goTo(b.dataset.go))
+    else if (b.dataset.step) {
+      const inside = b.closest('.paso')
+      step(Number(b.dataset.step))
+      if (inside) { $('.paso .boton').focus({ preventScroll: true }); if (innerWidth <= 820) room.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }) }
+    }
     else portal(Boolean(b.dataset.old))
   })
 }
