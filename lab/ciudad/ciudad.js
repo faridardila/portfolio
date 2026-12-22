@@ -130,7 +130,7 @@ const MONSERRATE = (() => {
 })()
 // Sheets, one over the other. Once the street is built, walking only slides them, which any phone can do smoothly.
 const sheet = (inner, id = '') => `<svg class="capa"${id}>${inner}</svg>`
-svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${MONSERRATE}</g><g id="fondo-ciudad">${SKYLINE.map((b) => `<g class="edificio${b.tower ? ' torre' : ''}">${b.art()}</g>`).join('')}</g>`) + sheet(`${piece(2)}<rect id="avenida" fill="#6d665c"/>`)
+svg.innerHTML = sheet(piece(0)) + sheet(`${piece(1)}<g id="iglesia">${MONSERRATE}</g><g id="fondo-ciudad">${SKYLINE.map((b) => `<g class="edificio">${b.art()}</g>`).join('')}</g>`) + sheet(`${piece(2)}<rect id="avenida" fill="#6d665c"/>`)
   + `<div class="capa" id="avenida-viva" aria-hidden="true"></div>` + sheet(`<defs><clipPath id="corte"><rect id="corte-r"/></clipPath><pattern id="adoquin" width="68" height="34" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".09" d="M4 3h26v12H4zM38 3h26v12H38zM-13 20h26v12h-26zM21 20h26v12H21zM55 20h26v12H55z"/></pattern></defs>
   <g id="mundo">${LANDMARKS.map((l) => `<g class="hito papel">${l.art()}</g>`).join('')}<g id="luz"><path fill="none" stroke="${INK}" stroke-width="1.6"/>${PYLONS.map((_, i) => `<g class="torre-luz">${pylon(i % 3 === 2)}</g>`).join('')}<g class="zapatos">${SNEAKERS()}</g><g class="zapatos">${SNEAKERS()}</g></g>${TREES.map((t) => `<g class="arbol">${t.k === 'palm' ? palm() : guayacan()}</g>`).join('')}</g>
   <g id="tiendas">${shops.map((q) => `<g class="tienda">${SHOPS[q.key]()}</g>`).join('')}</g>
@@ -415,9 +415,9 @@ function shot() {
   near.style.setProperty('--hw', `${hw}px`); near.style.setProperty('--pad', `${pad}px`); near.style.setProperty('--suelo', `${soil + near.clientHeight - H}px`)
   backdrop.style.width = `${Math.ceil(pad * 2 + hw * span)}px`
   const y = H - soil - k * ground
-  // Monserrate steps aside when it would reach the hint.
+  // Monserrate and the tallest buildings step aside when they would reach the hint.
   svg.classList.toggle('sin-iglesia', y + k * (plan.church[1] - 46) < (wide ? 104 : 186))
-  svg.classList.toggle('sin-torre', y + k * (ground - 920 * s + plan.tower[1]) < (wide ? 104 : 186))
+  edificios.forEach((el, i) => el.classList.toggle('alto', y + k * (ground - SKYLINE[i].h * s + (SKYLINE[i].near === undefined ? 0 : plan.tower[1])) < (wide ? 124 : 190)))
   return { k, x: pad - street.scrollLeft - k * (group.x0 - strolled()), y }
 }
 const frame = ({ k, x, y }) => `translate(${x}px, ${y}px) scale(${k})`

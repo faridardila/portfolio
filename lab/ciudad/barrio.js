@@ -60,9 +60,9 @@ const block = (w, h, steps = 1, wall = HAZE, pane = PANE) => { // steps < 0: the
 const PALE = '#dcb98c', SAGE = '#5f9c8a' // other fronts in the haze
 // The tower with its neighbours, and the rest of the city: how many house widths from the left, or from the tower.
 export const SKYLINE = [
-  { near: -150, w: 118, art: () => block(118, 690, 2) }, { near: 0, tower: true, art: colpatria }, { near: 128, w: 130, art: () => block(130, 640, 4) },
+  { near: -150, h: 690, art: () => block(118, 690, 2) }, { near: 0, h: 930, art: colpatria }, { near: 128, h: 640, art: () => block(130, 640, 4) },
   ...[[.25, 104, 620, 1, PALE], [.62, 92, 700, -2], [1.45, 130, 610, 3], [2.1, 84, 720, 1, SAGE, MIST], [2.45, 104, 640, -2, PALE], [3.05, 118, 670, 2], [3.75, 92, 610, 1, PALE], [4.1, 104, 690, -3], [5.75, 92, 710, 1, SAGE, MIST], [6.1, 118, 640, 2, PALE], [6.75, 130, 690, -4], [7.4, 92, 620, 1, PALE], [8.1, 118, 680, 2], [8.8, 104, 630, -2]]
-    .map(([at, w, h, steps, wall, pane]) => ({ at, w, art: () => block(w, h, steps, wall, pane) })),
+    .map(([at, w, h, steps, wall, pane]) => ({ at, w, h, art: () => block(w, h, steps, wall, pane) })),
 ]
 
 /* ---------- power lines: concrete posts with a transformer, and sneakers thrown over the cable ---------- */
