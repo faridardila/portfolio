@@ -1,6 +1,7 @@
 // The room behind a window: it grows until it fills the screen, its bars open, and a project, a job or a win is behind them.
-import { BLUE, DARKRED, DEEP, INK, NAVY, RED, WHITE, YELLOW, hang } from '../rejas/houses.js'
+import { BLUE, DARKRED, DEEP, EARTH, INK, NAVY, RED, WHITE, YELLOW, shut } from '../rejas/houses.js'
 import { govNew, govOld } from '../gov.js'
+import { card } from './contact.js'
 import { TEXTS } from './texts.js'
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -14,6 +15,7 @@ const LOOK = { // wall, base of the wall, window frame, text
   professionals: { wall: YELLOW, base: BLUE, frame: WHITE, ink: INK },
   contest: { wall: BLUE, base: NAVY, frame: WHITE, ink: WHITE },
   hackathon: { wall: RED, base: DARKRED, frame: WHITE, ink: WHITE },
+  contacto: { wall: WHITE, base: BLUE, frame: EARTH, ink: INK },
 }
 const room = document.createElement('dialog')
 room.id = 'cuarto'
@@ -33,8 +35,15 @@ function fill(i) {
   const h = row[i], look = LOOK[h.scene], t = TEXTS[document.documentElement.lang].room, next = row[(i + 1) % row.length], story = t.stories[h.scene]
   for (const [k, v] of Object.entries({ wall: look.wall, base: look.base, frame: look.frame, ink: look.ink, white: look.wall, bars: h.bars, open: look.open ?? h.bars, glass: h.glass })) room.style.setProperty(`--${k}`, v)
   room.setAttribute('aria-label', h.name)
-  hang(win, h.design, h.version ?? 0)
+  shut(win, h)
   $('.cerrar').textContent = t.close
+  room.classList.toggle('puerta', Boolean(h.inside))
+  if (h.inside) {
+    $('.cambio').innerHTML = ''
+    $('.scene').innerHTML = h.inside()
+    $('.ficha').innerHTML = card(t.contact, TEXTS[document.documentElement.lang].cv)
+    return
+  }
   const first = h.scene === 'ventanilla'
   $('.cambio').innerHTML = first ? `<button type="button" data-old="1" aria-pressed="false">${t.before}</button><button type="button" aria-pressed="true">${t.after}</button>` : ''
   if (first) portal(false)
@@ -99,6 +108,7 @@ async function leave() {
   settle()
   room.classList.remove('saliendo')
   document.documentElement.classList.remove('adentro')
+  left()
 }
 // Close the bars, change the house, open them again.
 async function walkOn(origins) {
@@ -118,13 +128,24 @@ async function walkOn(origins) {
   room.classList.add('lista')
   $('.siguiente').focus({ preventScroll: true })
 }
-export function setUpRoom(origins) {
+let left = () => {}
+async function copy(b) {
+  try { await navigator.clipboard.writeText(b.dataset.copy) } catch { // not allowed here: leave the address selected, ready to copy
+    return getSelection().selectAllChildren($('.correo a'))
+  }
+  const said = b.textContent
+  b.textContent = $('.correo [role=status]').textContent = b.dataset.done
+  setTimeout(() => { b.textContent = said }, 1800)
+}
+export function setUpRoom(origins, onLeave) {
+  left = onLeave
   room.addEventListener('cancel', (e) => { e.preventDefault(); leave() })
   room.addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (!b) return
     if (b.classList.contains('cerrar')) leave()
     else if (b.classList.contains('siguiente')) walkOn(origins)
+    else if (b.dataset.copy) copy(b)
     else portal(Boolean(b.dataset.old))
   })
 }

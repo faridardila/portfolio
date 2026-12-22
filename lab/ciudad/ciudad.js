@@ -1,6 +1,7 @@
 // Ten paper pieces spell FARID. Scrolling turns them into a street in Bogotá, then walks along it.
 import { DESIGNS, path } from '../rejas/bars.js'
-import { BLUE, CLAY, DARKRED, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, fern, flowers, hang, hanging, houseHTML, poly, rect, rnd, roof, surround, upper, wall } from '../rejas/houses.js'
+import { BLUE, CLAY, DEEP, EARTH, HOUSES, INK, MIST, NAVY, RED, SIGN, STONE, TEAL, WHITE, YELLOW, balcony, door, flowers, hang, houseHTML, poly, rect, rnd, roof, shut, wall } from '../rejas/houses.js'
+import { CONTACT } from './contact.js'
 import { JOBS } from './jobs.js'
 import { TEXTS } from './texts.js'
 import { WINS } from './wins.js'
@@ -10,7 +11,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 
 /* ---------- façades, drawn in a 340 x 600 box that stands on its bottom edge ---------- */
 const bars = (design, version, color, glass, x, y, w = 270, h = 210) => `<g transform="translate(${x} ${y}) scale(${w / 270} ${h / 210})"><path fill="${glass}" d="M0 0h270v210H0z"/><g fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round"><path d="M0 0h270v210H0zM135 0v210"/>${DESIGNS[design](rnd, version).map((p) => `<path d="${path(p)}"${p.piece === 'spear' ? ` fill="${color}"` : p.piece === 'collar' ? ' stroke-width="9"' : p.piece === 'twist' ? ' stroke-width="2.6"' : ''}/>`).join('')}</g></g>`
-const built = (h) => h.art() + bars(h.design, h.version ?? 0, h.bars, h.glass, 35, h.y)
+const built = (h) => h.art() + (h.shut ? `<g transform="translate(100 ${h.y})">${h.shut()}</g>` : bars(h.design, h.version ?? 0, h.bars, h.glass, 35, h.y))
 // A house with something behind its window: a click brings the camera closer.
 const visit = (h) => ({ key: h.scene, name: h.name, art: () => built(h), href: `#casa-${h.scene}` })
 // Each letter is a window that turns the page into its language.
@@ -22,9 +23,6 @@ const ART = {
     + rect(WHITE, 34, 288, 272, 312) + rect(INK, 48, 302, 244, 298) + bars('panels', 2, WHITE, INK, 62, 322, 216, 190) + rect(CLAY, 78, 540, 184, 16) + rect(CLAY, 96, 552, 14, 48) + rect(CLAY, 230, 552, 14, 48) + roof(84, 180, WHITE),
   idiomas: () => wall(WHITE, 84, RED, 52) + greeting(28, 118, 'Ñ', RED, YELLOW, 'es') + greeting(128, 118, 'W', WHITE, BLUE, 'en') + greeting(228, 118, 'Ç', WHITE, RED, 'fr') + balcony(236, 40, EARTH)
     + greeting(28, 334, 'È', WHITE, DEEP, 'it') + greeting(128, 334, 'Ğ', INK, YELLOW, 'tr') + [70, 170].map((x) => flowers(x, 458, .8, RED)).join('') + door(228, 334, 84, 266, RED, EARTH) + roof(16, 88),
-  contacto: () => wall(WHITE, 176, BLUE) + poly(EARTH, [[86, 600], [86, 336], [108, 290], [170, 264], [232, 290], [254, 336], [254, 600]]) + poly(BLUE, [[100, 600], [100, 340], [120, 302], [170, 282], [220, 302], [240, 340], [240, 600]])
-    + `<path fill="none" stroke="${WHITE}" stroke-width="3" d="M114 352h42v84h-42zM184 352h42v84h-42zM114 474h42v100h-42zM184 474h42v100h-42z"/>` + rect(INK, 168.5, 284, 3, 316, .3) + `<circle cx="160" cy="456" r="6" fill="${YELLOW}"/><circle cx="180" cy="456" r="6" fill="${YELLOW}"/>`
-    + flowers(44, 340, .95, RED) + flowers(44, 440, .95, YELLOW, RED) + flowers(296, 340, .95, YELLOW, RED) + rect(STONE, 278, 424, 36, 54) + `<circle cx="296" cy="451" r="9" fill="${RED}"/>` + roof(84, 180, BLUE),
 }
 // Landmarks behind the roofs, drawn upwards from the street: a cathedral with two towers, and a clock tower.
 const windowArch = (x, y, w, h) => `<path fill="${INK}" d="M${x - w / 2} ${y}v${-h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${h - w / 2}z"/>`
@@ -38,7 +36,7 @@ const G = [
   { id: 'taller', houses: [{ key: 'taller', art: ART.taller }, { key: 'idiomas', art: ART.idiomas }] },
   { id: 'experiencia', visits: JOBS, houses: JOBS.map(visit) },
   { id: 'logros', visits: WINS, houses: WINS.map(visit) },
-  { id: 'contacto', houses: [{ key: 'contacto', art: ART.contacto }] },
+  { id: 'contacto', visits: [CONTACT], houses: [visit(CONTACT)] },
 ]
 const GAP = 1.1, EDGE = .5, POST = .2 // in house widths
 
@@ -308,7 +306,7 @@ function settleIn(g) { // the houses of this group, now with windows that open
   street.replaceChildren(backdrop)
   street.insertAdjacentHTML('beforeend', g.visits.map(houseHTML).join(''))
   windows = [...street.querySelectorAll('.window')]
-  windows.forEach((win, i) => hang(win, g.visits[i].design, g.visits[i].version ?? 0))
+  windows.forEach((win, i) => shut(win, g.visits[i]))
   $('#cerca').setAttribute('aria-label', TEXTS[document.documentElement.lang].groups[G.indexOf(g)])
 }
 /* ---------- the camera: it comes closer to the houses of a street ---------- */
@@ -385,7 +383,7 @@ async function approach(g, i) {
   rest()
   windows[i].focus({ preventScroll: true })
   await visitHouse(i)
-  if (close !== null) near.classList.add('lista')
+  if (close !== null && windows.length > 1) near.classList.add('lista')
 }
 async function stepBack(at_once) {
   if (close === null) return
@@ -411,7 +409,7 @@ near.addEventListener('click', (e) => {
 // Scrolling on up or down goes back to the street, so nobody gets stuck here.
 near.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 30 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && near.classList.contains('lista')) stepBack() }, { passive: true })
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && near.classList.contains('lista') && !$('#cuarto').open) stepBack() })
-setUpRoom((i) => { close = i; center(i); return () => windows[i].getBoundingClientRect() })
+setUpRoom((i) => { close = i; center(i); return () => windows[i].getBoundingClientRect() }, () => { if (windows.length === 1) stepBack() }) // a house alone: straight back to the street
 
 svg.addEventListener('click', (e) => {
   const a = e.target.closest('a')
@@ -431,6 +429,8 @@ function speak(lang) {
     $('#menu').children[i].textContent = t.groups[i]
     postes[i].querySelector('.calle').textContent = t.groups[i].toLocaleUpperCase(lang)
   })
+  CONTACT.name = t.groups[4]
+  svg.querySelector('[data-key=contacto] a').setAttribute('aria-label', CONTACT.name)
   $('#cerca').setAttribute('aria-label', t.groups[G.indexOf(group)])
   $('#menu').setAttribute('aria-label', t.menu)
   $('#idioma').setAttribute('aria-label', t.choose)

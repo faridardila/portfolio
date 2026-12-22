@@ -39,6 +39,21 @@
 #cuarto .leaf { pointer-events: none; }
 .saliendo .leaf { transition-duration: .42s; }
 
+/* The door of the last house. It stands on the ground, and Farid comes up when it opens. */
+.puerta .marco { position: relative; background: none; padding: 10.7% 8.33% 0; }
+.puerta .marco::before { content: ''; position: absolute; inset: 0; background: var(--frame); clip-path: polygon(0 100%, 0 21.4%, 13.1% 7.7%, 50% 0, 86.9% 7.7%, 100% 21.4%, 100% 100%); }
+#cuarto.puerta .window { aspect-ratio: 140 / 318; background: none; }
+#cuarto.puerta :is(.scene, .glass) { clip-path: polygon(0 100%, 0 18.2%, 14.3% 6.3%, 50% 0, 85.7% 6.3%, 100% 18.2%, 100% 100%); }
+.puerta .scene svg { width: 100%; height: 100%; display: block; }
+.puerta .yo { transform: translateY(170px); transition: transform .8s .45s cubic-bezier(.2, .9, .3, 1.15); } .puerta .open .yo { transform: none; }
+.puerta .vista { align-self: end; justify-self: center; width: calc((100svh - 96px) * .49); margin-bottom: -15svh; }
+.puerta .cambio { display: none; }
+.puerta .casa { overflow: clip; }
+.correo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; font-size: clamp(21px, 2vw, 30px); font-weight: 800; letter-spacing: -.02em; }
+.correo a { text-decoration-thickness: 2px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+button.boton { cursor: pointer; }
+.copiar { letter-spacing: 0; }
+
 /* The government portal, simplified: before and after the redesign. */
 .gov { container-type: inline-size; height: 100%; background: #fff; color: #1a2744; overflow: hidden; text-align: left; }
 .gov > div { font-size: 2.7cqw; line-height: 1.3; }
@@ -61,5 +76,7 @@
   .vista { width: min(100% - 76px, 460px); justify-self: center; }
   .cambio:empty { height: 20px; }
   .ficha dl div { grid-template-columns: 136px 1fr; }
+  .puerta .contenido { gap: 26px; }
+  .puerta .vista { width: min(50vw, 26svh); margin-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #cuarto *, #cerca .leaf { transition: none; } }

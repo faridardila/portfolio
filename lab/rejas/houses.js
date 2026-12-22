@@ -71,6 +71,8 @@ export function hang(win, design, version, grow) {
   }
 }
 
+// Close the opening of a house, with its bars or in its own way.
+export const shut = (win, h) => h.close ? h.close(win) : hang(win, h.design, h.version ?? 0)
 
 // One house with a window that opens, as HTML.
 export const houseHTML = (h, i) => `<section class="house" id="casa-${h.scene}" style="--top:${h.y / 6}%;--bars:${h.bars};--glass:${h.glass}">

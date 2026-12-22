@@ -48,7 +48,8 @@ a { color: inherit; }
 #street::before, #street::after { content: ''; flex: none; width: var(--pad); height: 1px; }
 #cerca .house { width: var(--hw); height: auto; margin: 0 0 var(--suelo); scroll-snap-align: center; cursor: pointer; }
 #cerca .plate { opacity: 0; transition: opacity .3s; } #cerca.lista .plate { opacity: 1; }
-#casa-uifce .plate, #casa-cewas .plate { display: none; } /* their name is already on the wall */
+#casa-uifce .plate, #casa-cewas .plate, #casa-contacto .plate { display: none; } /* their name is already on the street */
+#casa-contacto .window { left: 29.41%; width: 41.18%; height: 53%; background: none; } #casa-contacto :is(.scene, .glass) { display: none; }
 .aviso { position: absolute; left: clamp(18px, 4vw, 60px); right: clamp(18px, 4vw, 60px); top: 72px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; font-size: clamp(18px, 1.6vw, 23px); font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; }
 #cerca.lista .aviso { opacity: 1; }
 .aviso .boton { background: var(--yellow); cursor: pointer; pointer-events: auto; min-height: 44px; } .aviso .boton:hover { background: var(--ink); }
