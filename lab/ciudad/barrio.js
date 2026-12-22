@@ -1,8 +1,11 @@
 // What makes the street feel like Bogotá: corner shops, pots and pets by the walls, the skyline, power lines, the red bus on the avenue behind, and the flag.
-import { BLUE, CLAY, DARKRED, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, poly, rect } from '../rejas/houses.js'
+import { BLUE, CLAY, DARKRED, DEEP, EARTH, INK, MIST, NAVY, RED, STONE, TEAL, WHITE, YELLOW, flowers, plaque, poly, rect } from '../rejas/houses.js'
 
 const AMBER = '#f2a20c' // the yellow of the flag, darker than the sky so it can be seen on it
 const HAZE = '#c98556', PANE = '#f0d3a8' // brick and windows, far away
+// Far away, every colour drifts towards the haze between the sky and the hills.
+const FAR = [0xdf, 0xd0, 0x78]
+export const pale = (art, much) => art.replace(/#[0-9a-f]{6}/g, (c) => '#' + FAR.map((f, i) => { const v = parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return Math.round(v + (f - v) * much).toString(16).padStart(2, '0') }).join(''))
 const each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
 const dot = (c, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
 const line = (c, w, d) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`
@@ -21,9 +24,13 @@ const bicycle = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"
 /* ---------- shops of the neighbourhood, in the same 340 x 600 box as the houses ---------- */
 const MISSION = 'H36V218Q58 218 70 200Q104 148 170 148Q236 148 270 200Q282 218 304 218V232H' // the curved top of an old façade
 const mission = (c, trim) => shape(c, `M6 600V232${MISSION}334V600z`) + line(trim, 10, `M9 232${MISSION}331`)
+// The long lit sign over a corner shop: lime green, big dark letters, a badge in the middle and a motto that leans.
+const LIME = '#c9cf2e', OLIVE = '#1f4a2c'
+const banner = () => rect('#8b867b', -2, 222, 344, 84, .6) + rect(LIME, 4, 228, 332, 64, .5) + rect(WHITE, 4, 286, 332, 14, .4) + rect(NAVY, 14, 291, 312, 3.5, .2)
+  + `<g font-family="Overpass" font-weight="700" fill="${OLIVE}"><text transform="translate(14 254) scale(.8 1)" font-size="29">LA ESQUINA</text><text transform="translate(14 281) scale(.8 1)" font-size="29">DE DON JUAN</text><g transform="translate(262 252) rotate(-3)"><text transform="scale(.8 1)" font-size="19">DE TODO</text><text transform="translate(0 20) scale(.8 1)" font-size="19">UN POCO</text></g></g>`
+  + shape(YELLOW, 'M196 233H252V262Q250 280 224 287Q198 280 196 262z') + line(OLIVE, 3, 'M196 233H252V262Q250 280 224 287Q198 280 196 262z') + shape(OLIVE, 'M209 254h30l-5 20h-20z') + line(OLIVE, 3, 'M214 254q10 -17 20 0')
 export const SHOPS = {
   tienda: () => mission(MIST, WHITE) + rect(DEEP, 6, 552, 328, 48)
-    + rect(WHITE, 34, 236, 272, 62) + rect(RED, 34, 290, 272, 8, .4) + word('LA ESQUINA', 170, 263, 28, RED, 'letter-spacing="1"') + word('DE DON JUAN', 170, 286, 23, INK, 'letter-spacing="1"')
     + `<circle cx="170" cy="194" r="22" fill="${WHITE}"/>` + shape(RED, 'M156 188h28l-4 20h-20z') + line(RED, 3, 'M161 188q9 -16 18 0')
     // inside: shelves, a lit counter and somebody's scales
     + rect(INK, 62, 318, 216, 282) + rect(YELLOW, 74, 322, 192, 6, .3) + each(3, (r) => rect(CLAY, 74, 372 + r * 38, 192, 5, .4) + each(12, (i) => rect(SNACKS[(i * 5 + r * 2) % 6], 78 + i * 15.6, 372 + r * 38 - 16 - (i * 3 + r) % 4 * 3, 11, 16 + (i * 3 + r) % 4 * 3, .4)))
@@ -31,7 +38,7 @@ export const SHOPS = {
     + each(4, (i) => packet(i % 2 ? 252 : 70, 336 + Math.floor(i / 2) * 26, 17, 22, i * 2 + 1)) + each(4, (i) => packet(i % 2 ? 232 : 90, 336 + Math.floor(i / 2) * 26, 17, 22, i + 2))
     // the strip of little flags that every brand gives away
     + each(12, (i) => shape(i % 2 ? WHITE : RED, `M${50 + i * 20} 304h20v22a10 10 0 0 1 -20 0z`)) + rect(DARKRED, 48, 301, 244, 6, .4)
-    + rack(12, 416, 64, 172, 0) + rack(264, 416, 64, 172, 3) + crate(82, 574) + crate(82, 546) + crate(84, 518) + poly(TEAL, [[232, 564], [260, 564], [256, 600], [236, 600]], .4),
+    + banner() + rack(12, 416, 64, 172, 0) + rack(264, 416, 64, 172, 3) + crate(82, 574) + crate(82, 546) + crate(84, 518) + poly(TEAL, [[232, 564], [260, 564], [256, 600], [236, 600]], .4),
   panaderia: () => rect(CLAY, 6, 232, 328, 368) + [[34, 50], [122, 96], [256, 50]].map(([x, w]) => rect(CLAY, x, 208, w, 30)).join('') + bricks(34, 300, 212, 590, EARTH)
     + [6, 304].map((x) => rect(WHITE, x, 196, 30, 404) + rect(STONE, x - 4, 188, 38, 12) + rect(WHITE, x + 5, 176, 20, 14)).join('') + rect(EARTH, 6, 572, 328, 28)
     + rect(WHITE, 46, 252, 248, 54) + word('PANADERÍA', 170, 292, 38, EARTH, 'letter-spacing="1.5"')
@@ -60,7 +67,7 @@ const block = (w, h, steps = 1, wall = HAZE, pane = PANE) => { // steps < 0: the
 const PALE = '#dcb98c', SAGE = '#5f9c8a' // other fronts in the haze
 // The tower with its neighbours, and the rest of the city: how many house widths from the left, or from the tower.
 export const SKYLINE = [
-  { near: -150, h: 690, art: () => block(118, 690, 2) }, { near: 0, h: 930, art: colpatria }, { near: 128, h: 640, art: () => block(130, 640, 4) },
+  { near: -150, w: 118, h: 690, art: () => block(118, 690, 2) }, { near: 0, h: 930, art: colpatria }, { near: 128, w: 130, h: 640, art: () => block(130, 640, 4) },
   ...[[.25, 104, 620, 1, PALE], [.62, 92, 700, -2], [1.45, 130, 610, 3], [2.1, 84, 720, 1, SAGE, MIST], [2.45, 104, 640, -2, PALE], [3.05, 118, 670, 2], [3.75, 92, 610, 1, PALE], [4.1, 104, 690, -3], [5.75, 92, 710, 1, SAGE, MIST], [6.1, 118, 640, 2, PALE], [6.75, 130, 690, -4], [7.4, 92, 620, 1, PALE], [8.1, 118, 680, 2], [8.8, 104, 630, -2]]
     .map(([at, w, h, steps, wall, pane]) => ({ at, w, h, art: () => block(w, h, steps, wall, pane) })),
 ]
@@ -68,8 +75,8 @@ export const SKYLINE = [
 /* ---------- power lines: concrete posts, two thin cables, and a pair of white sneakers thrown over one ---------- */
 export const WIRES = [[-22, 640], [22, 640]] // where each cable is held
 export const pylon = () => rect('#b3aea2', -5, -664, 10, 664, .5) + rect('#8b867b', -28, -644, 56, 6, .4)
-const sneaker = `<path fill="${WHITE}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" d="M-9 0H9L11 20C22 26 34 28 36 38V48H-11z"/>` + line(INK, 2, 'M-10 41H35M5 13L12 10M8 20L16 16')
-export const SNEAKERS = () => `<g transform="scale(.5)">${line(INK, 2, 'M-1 0C-8 18 -14 30 -13 44M1 0C6 24 14 40 15 62')}<g transform="translate(-14 42) rotate(66)">${sneaker}</g><g transform="translate(16 60) rotate(48)">${sneaker}</g></g>`
+const sneaker = `<path fill="${WHITE}" stroke="${INK}" stroke-width="2" stroke-linejoin="round" d="M-12 6C-10 2 -6 3 -4 7C0 11 7 10 11 4L15 3C22 14 33 17 41 20C46 22 47 26 46 31H-13C-15 22 -14 14 -12 6z"/>` + line(INK, 1.8, 'M-13 25H46M15 11L20 6M21 15L25 10M27 18L31 13')
+export const SNEAKERS = () => `<g transform="scale(.5)">${line(INK, 2, 'M-1 0C-8 16 -12 26 -12 38M1 0C6 20 12 34 13 54')}<g transform="translate(-10 34) rotate(74) scale(-1 1) translate(-16 -8)">${sneaker}</g><g transform="translate(13 50) rotate(62) translate(-14 -8)">${sneaker}</g></g>`
 
 /* ---------- what people leave by the wall: pots, two cats, a sleeping dog ---------- */
 const pot = (x, k, petals, heart) => flowers(x, 600 - 26 * k, k, petals, heart)
@@ -80,7 +87,16 @@ const BY_THE_WALL = {
   taller: () => pot(306, 1.05, RED), uifce: () => pot(36, .95, YELLOW, RED) + pot(306, .95, RED), cewas: () => pot(44, 1.05, YELLOW, RED),
   professionals: () => pot(36, .95, RED), contest: () => cat(48), hackathon: () => pot(304, .95, WHITE, RED), contacto: () => pot(66, 1.1, RED) + pot(276, 1.1, YELLOW, RED),
 }
-export const decorate = (key, art) => () => art() + (BY_THE_WALL[key]?.() ?? '')
+// The name hangs over the window or the door: how high. The houses of Experience bring their own.
+const NAMES = { ventanilla: 211, senselife: 262, aquanova: 220, posya: 262, taller: 222, professionals: 251, contest: 257, hackathon: 251, contacto: 212 }
+export const nameplate = (h, name = h.label ?? h.sign ?? h.name) => plaque(NAMES[h.scene], Math.min(306, name.length * 15 + 40), name)
+export const decorate = (h, art) => () => art() + (NAMES[h.scene] ? `<g class="nombre">${nameplate(h)}</g>` : '') + (h.scene === 'taller' ? `<g transform="translate(170 600)">${BENCH(true)}</g>` : '') + (BY_THE_WALL[h.scene]?.() ?? '')
+
+/* ---------- the park bench of Bogotá: a green back with holes and a concrete seat ---------- */
+export const BACK = [-62, -84, 124, 28] // x, y, width and height of the back, which grows out of a letter
+export const BENCH = (whole) => [-48, 0, 48].map((x) => rect(DEEP, x - 4, -60, 8, 18, .3)).join('') + (whole ? rect(DEEP, ...BACK, .5) : '')
+  + [-52, 6].map((x) => each(3, (r) => each(8, (i) => dot(TEAL, x + i * 6.6, -76 + r * 6, 1.6)))).join('')
+  + [-50, 38].map((x) => rect('#37322c', x, -26, 14, 26, .4)).join('') + poly(WHITE, [[-68, -46], [68, -46], [80, -30], [-80, -30]], .5) + rect(STONE, -80, -31, 160, 8, .4)
 
 /* ---------- a TransMilenio in three sections, 860 x 200, heading right ---------- */
 const glass = (x, n) => each(n, (i) => rect(INK, x + i * 46, 48, 41, 54, .6) + shape('#ffffff22', `M${x + i * 46 + 8} 50h14l-14 48h-6z`))

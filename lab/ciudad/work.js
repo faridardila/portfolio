@@ -5,9 +5,8 @@ const dot = (c, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
 const line = (c, w, d) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`
 export const WORK = {
   name: 'How I work', scene: 'taller', design: 'panels', version: 2, bars: WHITE, glass: INK, y: 288, picture: 'work-walk.webp',
-  // Three basic shapes on the sign, a window with bars and a bench.
-  art: () => wall(BLUE, 176, NAVY) + rect(WHITE, 84, 208, 172, 52) + dot(RED, 118, 234, 16) + rect(YELLOW, 155, 219, 30, 30, .8) + poly(EARTH, [[222, 217], [240, 250], [204, 250]], .8)
-    + surround(WHITE, 288) + rect(CLAY, 78, 548, 184, 15) + rect(CLAY, 96, 560, 14, 40) + rect(CLAY, 230, 560, 14, 40) + roof(84, 180, WHITE),
+  art: () => wall(BLUE, 176, NAVY)
+    + surround(WHITE, 288) + roof(84, 180, WHITE),
 }
 
 // The canvas of the hackathon: a column for each question, filled with paper notes.

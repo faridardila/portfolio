@@ -50,12 +50,12 @@ export const plaque = (y, w, t) => `<rect x="${170 - w / 2}" y="${y - 4}" width=
 export const HOUSES = [
   { name: 'Ventanilla Social', scene: 'ventanilla', design: 'butterfly', bars: WHITE, glass: '#2a0c0e', y: 268, top: 186, art: () =>
     wall(RED, 186, DARKRED) + surround(WHITE, 268) + roof(96, 192) + fern(40, 604, .9, DEEP) + fern(298, 604, .7, TEAL) },
-  { name: 'Senselife', scene: 'senselife', design: 'lyre', bars: INK, glass: '#b9c6e6', y: 296, top: 84, art: () =>
-    wall(WHITE, 84, BLUE, 52) + upper(BLUE, STONE, RED) + surround(BLUE, 296) + roof(16, 88, BLUE) },
+  { name: 'Senselife', scene: 'senselife', design: 'lyre', bars: INK, glass: '#b9c6e6', y: 318, top: 84, art: () =>
+    wall(WHITE, 84, BLUE, 44) + upper(BLUE, STONE, RED) + surround(BLUE, 318) + roof(16, 88, BLUE) },
   { name: 'Aquanova', scene: 'aquanova', design: 'garden', bars: WHITE, glass: '#0c2f2b', y: 286, top: 176, art: () =>
-    wall(WHITE, 176, DEEP) + surround(DEEP, 286) + roof(84, 180, DEEP) + [44, 128, 212, 296].map((x, i) => hanging(x, 180, i % 2 ? YELLOW : RED, i % 2 ? RED : YELLOW)).join('') },
-  { name: 'PosYa!', scene: 'posya', design: 'panels', bars: INK, glass: '#5a1215', y: 296, top: 84, art: () =>
-    wall(YELLOW, 84, RED, 52) + upper(RED, WHITE, WHITE, RED) + surround(WHITE, 296) + roof(16, 88, RED) },
+    wall(WHITE, 176, DEEP) + surround(DEEP, 286) + roof(84, 180, DEEP) + [40, 300].map((x, i) => hanging(x, 180, i % 2 ? YELLOW : RED, i % 2 ? RED : YELLOW)).join('') },
+  { name: 'PosYa!', scene: 'posya', design: 'panels', bars: INK, glass: '#5a1215', y: 318, top: 84, art: () =>
+    wall(YELLOW, 84, RED, 44) + upper(RED, WHITE, WHITE, RED) + surround(WHITE, 318) + roof(16, 88, RED) },
 ]
 
 export function hang(win, design, version, grow) {
