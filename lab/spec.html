@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec mode</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="spec.css">
+</head>
+<body>
+<header class="bar">
+  <a href="#top" class="logo"><img src="img/logo.png" alt="Farid Ardila, home"></a>
+  <a href="#work">Work</a>
+  <a href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="switch" role="group" aria-label="View mode">
+    <button type="button" data-mode="design" aria-pressed="true">Design</button>
+    <button type="button" data-mode="build" aria-pressed="false">Build</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-spec="Hero" data-level="Organism">
+    <div class="copy">
+      <h1 class="headline" data-spec="Headline" data-level="Atom">I’m Farid. I <button type="button" class="word" data-mode="design" aria-pressed="true">design</button> interfaces and <button type="button" class="word" data-mode="build" aria-pressed="false">build</button> them.</h1>
+      <p class="lead" data-spec="Lead text" data-level="Atom">UI/UX designer and developer, studying Systems &amp; Computing Engineering at Universidad Nacional de Colombia.</p>
+      <div class="actions" data-spec="Button group" data-level="Molecule">
+        <a class="btn" href="#work" data-spec="Primary button" data-level="Atom">See my work</a>
+        <a class="btn quiet" href="mailto:faridardila22@gmail.com" data-spec="Quiet button" data-level="Atom">Write to me</a>
+      </div>
+    </div>
+    <div class="portrait" id="portrait" data-spec="Portrait" data-level="Molecule">
+      <div class="arch"></div>
+      <div class="photo"><img src="img/portrait.webp" alt="Portrait of Farid Ardila"></div>
+      <button type="button" class="grip" id="grip" role="slider" aria-label="Portrait width" aria-valuemin="55" aria-valuemax="100" aria-valuenow="100"><span id="size"></span></button>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="flip" id="flip">
+      <article class="card front" data-spec="Project card" data-level="Organism">
+        <div class="card-copy">
+          <h2 class="card-title" data-spec="Card title" data-level="Atom">Ventanilla Social</h2>
+          <p class="card-text" data-spec="Card text" data-level="Atom">Colombia’s social welfare portal buried its most needed answer behind a misnamed button and a login. I redesigned the main page so people can look up their group with two fields.</p>
+          <div class="actions">
+            <a class="btn" href="https://faridardila.github.io/portfolio/#case/ventanilla-social" target="_blank" rel="noopener" data-spec="Card button" data-level="Atom">Read case study</a>
+            <button type="button" class="btn quiet" data-face="back">See the decisions</button>
+          </div>
+        </div>
+        <figure class="compare" id="compare" data-spec="Before / after" data-level="Molecule">
+          <div class="screen"><div data-gov="new"></div><div class="over"><div data-gov="old"></div></div>
+            <i class="line"></i></div>
+          <input type="range" min="0" max="100" value="42" id="split" aria-label="Compare the original page with the redesign">
+          <figcaption><span>Original</span><span>Drag to compare</span><span>Redesign</span></figcaption>
+        </figure>
+      </article>
+      <article class="card back" data-spec="Decision sheet" data-level="Organism" inert>
+        <div class="back-head"><h2 class="card-title">What I found, and what I changed</h2>
+          <button type="button" class="btn quiet" data-face="front">See the screen</button></div>
+        <ol class="decisions">
+          <li><b class="from">2.2:1</b><b class="to">14.8:1</b><h3>Menu contrast</h3><p>White on turquoise failed WCAG AA. I moved the menu to dark navy on white, from the GOV.CO kit.</p></li>
+          <li><b class="from">11</b><b class="to">3</b><h3>Homepage sections</h3><p>Decrees, maps and portals sat between people and the lookup. I grouped the page around three citizen tasks.</p></li>
+          <li><b class="from">Login</b><b class="to">2 fields</b><h3>Looking up a group</h3><p>Neither of the 2 people interviewed finished alone. The prototype asks for a document type and number only.</p></li>
+        </ol>
+        <p class="caveat">Academic project. The redesign still needs a test with citizens.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<aside class="dock" id="dock" aria-label="Component inspector" hidden>
+  <div class="dock-id"><p id="d-level" class="levels"></p><h2 id="d-name"></h2><dl id="d-facts"></dl></div>
+  <pre id="d-code" tabindex="0" aria-label="CSS for this component"></pre>
+  <div class="tokens">
+    <h3>Change a token, change everything</h3>
+    <fieldset class="swatches"><legend class="sr">Accent color</legend>
+      <label><input type="radio" name="accent" value="crimson" checked><span style="background:var(--crimson)"></span>Crimson</label>
+      <label><input type="radio" name="accent" value="teal"><span style="background:var(--teal)"></span>Teal</label>
+      <label><input type="radio" name="accent" value="ink"><span style="background:var(--ink)"></span>Ink</label>
+    </fieldset>
+    <label class="slide">Corner <input type="range" id="t-radius" min="0" max="40" value="28"><output id="o-radius">28px</output></label>
+    <label class="slide">Space <input type="range" id="t-space" min="70" max="130" value="100"><output id="o-space">100%</output></label>
+  </div>
+</aside>
+<div id="marks" aria-hidden="true"></div>
+<p class="proto-note">Prototype with the hero and one project. The before and after screens are simplified redraws from the case study.</p>
+<script type="module" src="gov.js"></script>
+<script type="module" src="spec.js"></script>
+</body>
+</html>

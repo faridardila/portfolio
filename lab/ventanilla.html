@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventanilla</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="ventanilla.css">
+</head>
+<body>
+<header class="bar">
+  <a href="#top"><img src="img/logo.png" alt="Farid Ardila, home"></a>
+  <a href="#work">Work</a>
+  <a href="https://faridardila.github.io/portfolio/cv2.pdf" target="_blank" rel="noopener">CV</a>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="ask">
+      <h1>Hello, I’m Farid. What did you come for?</h1>
+      <p>UI/UX designer and developer. Take a ticket and I’ll show you the part that matters to you.</p>
+      <div class="tickets" role="group" aria-label="What did you come for?">
+        <button type="button" data-task="design" aria-pressed="false"><b>D</b><span>Hire a designer</span></button>
+        <button type="button" data-task="dev" aria-pressed="false"><b>B</b><span>Hire a developer</span></button>
+        <button type="button" data-task="look" aria-pressed="false"><b>L</b><span>Just look around</span></button>
+      </div>
+    </div>
+    <div class="booth">
+      <div class="sign"><span>Now serving</span><b id="serving">Everyone</b></div>
+      <div class="pane"><img src="img/portrait.webp" alt="Farid Ardila behind the service window"></div>
+      <div class="counter"><i></i></div>
+      <div class="slip" id="slip" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="turn"><p id="turn"></p><button type="button" id="change">Change ticket</button></div>
+    <article id="project"></article>
+  </section>
+</main>
+<p class="proto-note">Prototype with the hero and one project. The lookup uses fictitious data.</p>
+<script type="module" src="gov.js"></script>
+<script type="module" src="ventanilla.js"></script>
+</body>
+</html>
