@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter test</title>
+<link rel="stylesheet" href="letter.css">
+</head>
+<body>
+<main id="desk">
+  <h1 class="sr">A letter from Farid</h1>
+
+  <div class="part back" aria-hidden="true"></div>
+  <div class="part flap" aria-hidden="true"><i class="inside"></i><i class="outside"></i><img src="logo.png" alt=""></div>
+
+  <figure class="print" id="print1"><img src="photo-1.jpg" alt="Farid and three teammates holding a giant winner's cheque" draggable="false"></figure>
+  <figure class="print" id="print2"><img src="photo-2.jpg" alt="Farid and three teammates in front of a glittering wall" draggable="false"></figure>
+
+  <article id="letter">
+    <div class="fold mid"></div>
+    <div class="fold top"></div>
+    <div class="fold low"></div>
+    <div id="text"></div>
+    <div id="franked" aria-hidden="true"></div>
+  </article>
+
+  <div class="part pocket" aria-hidden="true"><i class="sides"></i><i class="bottom"></i></div>
+  <button class="part front" id="open" aria-label="Open the letter">
+    <span class="address">To whoever<br>opens this</span>
+    <span class="sender">Farid<br>Bogotá, Colombia</span>
+    <span class="postage"></span>
+  </button>
+
+  <p id="hint">Click the envelope to open it</p>
+  <div id="stamps" role="group" aria-label="Choose the language of the letter"></div>
+  <button id="again">Fold it back</button>
+</main>
+<script type="module" src="letter.js"></script>
+</body>
+</html>
