@@ -317,7 +317,7 @@ function carryOn() {
     const pts = to[i], x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]))
     const edge = (x) => Math.min(...pts.filter((q) => Math.abs(q[0] - x) < 1).map((q) => q[1]))
     const side = (x, d) => { const y = edge(x), h = H * .07; return `M${x - d * 14} ${ground + 6}V${y}H${x}C${x + d * W * .3} ${y} ${x + d * W * .3} ${y + h} ${x + d * W * .6} ${y + h}S${x + d * W} ${y} ${x + d * W * 2} ${y}V${ground + 6}Z` }
-    el.setAttribute('d', close === null ? '' : side(x0, -1) + side(x1, 1) + `M${x0} ${ground + 6}v-16H${x1}v16Z`)
+    el.setAttribute('d', close === null ? '' : side(x0, -1) + side(x1, 1) + `M${W / 2} ${ground + 6}v-16H${x0}v16ZM${W / 2} ${ground + 6}v-16H${x1}v16Z`)
   }
 }
 // The drawing and the houses on top of it share the same movement, so they look like one picture.
