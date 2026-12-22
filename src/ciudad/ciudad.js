@@ -175,7 +175,7 @@ function measure() {
   // Room to walk a little past the last house, so the menu can tell the last two groups apart.
   const [l, c] = G.slice(-2).map((g) => (g.x0 + g.x1) / 2)
   streetW = Math.max(x + w * EDGE, (l + c) / 2 + W / 2 + w * .3)
-  pan = Math.max(0, streetW - W); morph = H * 1.5
+  pan = Math.max(0, streetW - W); morph = H * 1.05
   $('#viaje').style.height = `${H + morph + H * .2 + pan * PACE + H * .3}px`
   for (const [el] of sheets) for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, width: W, height: H })) el.setAttribute(k, v)
 
@@ -252,6 +252,7 @@ const pop = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
 const blend = (a, b, t) => `rgb(${hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t))})`
 let settled = false, current
+const LANDS = { ventanilla: .68, aquanova: .71, posya: .73, taller: .75 } // when the letter has become the wall, the house appears on it
 function render() {
   const y = scrollY
   let p = clamp(y / morph)
@@ -276,14 +277,13 @@ function render() {
 
   // While the street is being built, what stands further along can wait.
   const inReach = (x) => settled || x - w < W
-  const grown = new Set(['ventanilla', 'aquanova', 'posya', 'taller'])
   all.forEach((h, i) => {
-    const el = casas[i], own = grown.has(h.key), t = own ? clamp((p - .84) / .07) : clamp((p - .74 - (i % 4) * .025) / .15)
+    const el = casas[i], own = h.key in LANDS, t = own ? clamp((p - LANDS[h.key]) / .07) : clamp((p - .64 - (i % 4) * .025) / .15)
     el.style.visibility = t > 0 && inReach(h.x) ? 'visible' : 'hidden'
     el.style.opacity = own ? t : 1
     el.setAttribute('transform', `translate(${h.x.toFixed(1)} ${ground}) scale(${s} ${(own ? s : s * pop(t)).toFixed(4)}) translate(0 -600)`)
   })
-  const rise = (k) => pop(clamp((p - .72 - k * .02) / .16))
+  const rise = (k) => pop(clamp((p - .62 - k * .02) / .16))
   arboles.forEach((el, i) => {
     const x = TREES[i].x(), k = s * (TREES[i].k === 'palm' ? 1 : .95)
     el.style.display = inReach(x) ? '' : 'none'
@@ -291,7 +291,7 @@ function render() {
   })
   tiendas.forEach((el, i) => {
     const x = shops[i].x()
-    el.style.visibility = p > .74 && inReach(x) ? 'visible' : 'hidden'
+    el.style.visibility = p > .64 && inReach(x) ? 'visible' : 'hidden'
     el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground - 32 * s}) scale(${s} ${(s * rise(i + 2)).toFixed(4)}) translate(0 -600)`)
   })
   edificios.forEach((el, i) => {
@@ -303,7 +303,7 @@ function render() {
     el.style.display = inReach(x) ? '' : 'none'
     el.setAttribute('transform', `translate(${x.toFixed(1)} ${ground}) scale(${s} ${(s * rise(i + 1)).toFixed(4)})`)
   })
-  const late = clamp((p - .86) / .1)
+  const late = clamp((p - .76) / .1)
   svg.querySelector('#iglesia').setAttribute('transform', `translate(${plan.church[0].toFixed(1)} ${plan.church[1] + 2 - (1 - pop(late)) * -60}) scale(${W > 820 ? .42 : .34})`)
   svg.querySelector('#iglesia').style.opacity = late > 0 ? 1 : 0
   svg.querySelector('#silla').setAttribute('transform', `translate(${plan.bench.toFixed(1)} ${ground}) scale(${s})`)
@@ -314,7 +314,7 @@ function render() {
   svg.querySelector('#anden').style.opacity = late
   svg.querySelector('#adoquin').setAttribute('patternTransform', `translate(0 ${ground + 18})`)
   postes.forEach((el, i) => {
-    const x = G[i].x0 - POST * w, open = pop(clamp((p - .84 - i * .01) / .12)), up = plan.tall * rise(i)
+    const x = G[i].x0 - POST * w, open = pop(clamp((p - .74 - i * .01) / .12)), up = plan.tall * rise(i)
     const pole = el.querySelector('.palo'), top = ground - plan.tall
     if (pole) for (const [k, v] of Object.entries({ x: x - 4, y: ground - up, width: 8, height: Math.max(0, up) })) pole.setAttribute(k, v)
     el.querySelector('.farol').setAttribute('transform', `translate(${x.toFixed(1)} ${top.toFixed(1)}) scale(${(plan.lamp * open).toFixed(3)})`)
@@ -323,7 +323,8 @@ function render() {
   })
   $('#intro').style.opacity = 1 - clamp((p - .02) / .1)
   $('#intro').style.visibility = p > .13 ? 'hidden' : 'visible'
-  $('#llegada').style.opacity = clamp((p - .88) / .1)
+  $('#llegada').style.opacity = clamp((p - .86) / .1)
+  $('#bienvenida').style.opacity = Math.min(clamp((p - .34) / .1), clamp((.84 - p) / .08))
 
   carryOn()
   stroll()
@@ -418,7 +419,20 @@ $('#menu').addEventListener('click', (e) => {
   e.preventDefault()
   walkTo(g, e.detail === 0)
 })
-$('.bajar').addEventListener('click', (e) => walkTo(G[0], e.detail === 0, 0))
+// The button plays the whole change from name to street, unhurried. Any move of the visitor takes over.
+$('.bajar').addEventListener('click', (e) => {
+  if (still.matches || e.detail === 0) return walkTo(G[0], e.detail === 0, 0)
+  const y0 = scrollY, y1 = seat(0), t0 = performance.now()
+  let on = true
+  const stop = () => { on = false }
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, stop, { once: true, passive: true })
+  requestAnimationFrame(function step(now) {
+    if (!on) return
+    const t = clamp((now - t0) / 2600)
+    scrollTo({ top: y0 + (y1 - y0) * (1 - Math.cos(t * Math.PI)) / 2, behavior: 'instant' })
+    if (t < 1) requestAnimationFrame(step)
+  })
+})
 $('.logo').addEventListener('click', (e) => { e.preventDefault(); stepBack(true); go(0) })
 // With a keyboard, walking to a street also moves the focus to its first house, as soon as the houses stand.
 let aim = null
@@ -622,3 +636,23 @@ Promise.all(['700 19px Rethink', '700 36px Overpass'].map((f) => document.fonts.
 let saved
 try { saved = localStorage.getItem('idioma') } catch { /* as above */ }
 speak(TEXTS[saved] ? saved : 'en')
+
+/* ---------- the entrance: ten pieces of paper fall and spell the name, and Farid looks out of the A ---------- */
+if (!still.matches && scrollY < 10) {
+  const face = new Image(), falls = []
+  face.src = 'ciudad/portrait.webp'
+  const play = (el, frames, delay, duration, easing) => { const a = el.animate(frames, { delay, duration, easing, fill: 'backwards' }); falls.push(a); return a }
+  const order = PIECES.map((q, i) => [q[W > 820 ? 'wide' : 'tall'], i]).sort(([a], [b]) => (W > 820 ? a[0] - b[0] : a[1] - a[0] * .02 - b[1] + b[0] * .02)) // from left to right
+  order.forEach(([, i], k) => {
+    const turn = (k % 2 ? 1 : -1) * (14 + k * 5 % 17)
+    play(polys[i], [{ transform: `translateY(${-H * 1.05}px) rotate(${turn}deg)` }, { transform: `translateY(${H * .012}px) rotate(${turn * -.08}deg)`, offset: .78 }, { transform: 'none' }], k * 75, 620, 'cubic-bezier(.3, .1, .3, 1)')
+  })
+  const person = svg.querySelector('#retrato image')
+  const rises = play(person, [{ transform: `translateY(${H * .7}px)` }, { transform: 'none' }], 900, 650, 'cubic-bezier(.2, .9, .3, 1.08)')
+  // On a slow connection, the portrait waits below until all of it is here.
+  rises.pause()
+  face.decode().catch(() => {}).then(() => { if (rises.playState === 'paused') { rises.currentTime = Math.min(900, performance.now() - began); rises.play() } })
+  const began = performance.now()
+  play($('#intro'), [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], 500, 500, 'ease-out')
+  addEventListener('scroll', () => falls.forEach((a) => a.finish()), { once: true, passive: true })
+}
